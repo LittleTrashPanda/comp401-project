@@ -12,10 +12,10 @@ struct HistoryView: View {
         NavigationStack {
             HistoryContent(viewModel: viewModel)
                 .background(.journalPaper)
-                .navigationTitle("History")
+                .navigationTitle("Search")
                 // Always shown, rather than hidden until the list is pulled down.
                 .searchable(text: $viewModel.filter.searchText, placement: .navigationBarDrawer(displayMode: .always),
-                            prompt: "Restaurant, dish, or note")
+                            prompt: "Restaurant or dish")
                 .sheet(isPresented: $viewModel.isShowingFilters) {
                     HistoryFiltersSheet(viewModel: viewModel)
                 }
@@ -169,7 +169,7 @@ private struct HistoryPreviewHost: View {
 
     var body: some View {
         TabView {
-            Tab("History", systemImage: "clock") {
+            Tab("Search", systemImage: "magnifyingglass") {
                 HistoryView(store: JournalStore(modelContext: container.mainContext))
             }
         }

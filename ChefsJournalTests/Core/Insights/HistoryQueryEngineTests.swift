@@ -36,10 +36,19 @@ struct HistoryQueryEngineTests {
         #expect(found.map(\.name) == ["Old"])
     }
 
-    @Test func searchMatchesNoteText() throws {
+    @Test func searchIgnoresNoteText() throws {
         var filter = HistoryFilter()
         filter.searchText = "TAKE-OUT"
-        #expect(try results(filter).map(\.name) == ["Sakura Sushi"])
+        #expect(try results(filter).isEmpty)
+        filter.segment = .dishes
+        filter.searchText = "Generous portion"
+        #expect(try results(filter).isEmpty)
+    }
+
+    @Test func restaurantSearchMatchesDishNames() throws {
+        var filter = HistoryFilter()
+        filter.searchText = "ribeye"
+        #expect(try results(filter).map(\.name) == ["Hearthside Steakhouse"])
     }
 
     @Test func searchMatchesArea() throws {

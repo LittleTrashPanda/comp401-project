@@ -31,7 +31,7 @@ enum HistoryQueryEngine {
     private static func matchesSearch(_ restaurant: RestaurantSnapshot, text: String) -> Bool {
         let query = text.trimmed
         guard !query.isEmpty else { return true }
-        let haystacks = [restaurant.name, restaurant.area] + restaurant.visits.map(\.note) + restaurant.dishes.flatMap { [$0.name, $0.note] }
+        let haystacks = [restaurant.name, restaurant.area] + restaurant.dishes.map(\.name)
         return haystacks.contains { $0.localizedStandardContains(query) }
     }
 
@@ -73,7 +73,7 @@ enum HistoryQueryEngine {
     private static func matchesSearch(_ instances: [DishSnapshot], restaurant: RestaurantSnapshot, text: String) -> Bool {
         let query = text.trimmed
         guard !query.isEmpty else { return true }
-        let haystacks = [restaurant.name, restaurant.area] + instances.flatMap { [$0.name, $0.note] }
+        let haystacks = [restaurant.name, restaurant.area] + instances.map(\.name)
         return haystacks.contains { $0.localizedStandardContains(query) }
     }
 

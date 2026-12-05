@@ -26,7 +26,7 @@ final class BrowseUITests: XCTestCase {
         app.launchArguments = ["-uiTesting", "-seedSampleData"]
         app.launch()
 
-        app.tabBars.buttons["History"].tap()
+        app.tabBars.buttons["Search"].tap()
         app.buttons["Filters"].tap()
         // The sheet opens at half height; scroll so the lower pickers are on screen.
         app.collectionViews.firstMatch.swipeUp()
