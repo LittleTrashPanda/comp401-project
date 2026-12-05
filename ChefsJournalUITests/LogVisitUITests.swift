@@ -8,7 +8,8 @@ final class LogVisitUITests: XCTestCase {
     @MainActor
     func testLogMealAppearsAtTopOfJournal() {
         let app = XCUIApplication()
-        app.launchArguments = ["-uiTesting"]
+        // Skips the notification permission prompt that follows the first saved visit.
+        app.launchArguments = ["-uiTesting", "-hasOfferedReminders", "YES"]
         app.launch()
 
         app.buttons["newLogButton"].firstMatch.tap()

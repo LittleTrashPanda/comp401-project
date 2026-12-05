@@ -6,18 +6,18 @@ struct JournalView: View {
 
     @StateObject private var viewModel = JournalViewModel()
     @Query(sort: \Visit.date, order: .reverse) private var visits: [Visit]
+    @Environment(NotificationRouter.self) private var notificationRouter
+    @Environment(\.scenePhase) private var scenePhase
+    @AppStorage(PreferenceKey.beenAWhileRemindersEnabled) private var remindersEnabled = true
+    @State private var path = NavigationPath()
 
     var body: some View {
-        NavigationStack {
+        let snapshots = visits.map(VisitSnapshot.init)
+        NavigationStack(path: $path) {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: Spacing.section) {
-                    JournalHeroView(onNewLog: viewModel.startNewLog)
-                    ForEach(viewModel.beenAWhileCards(for: visits, now: .now)) { card in
-                        NavigationLink(value: RestaurantRoute(id: card.id)) {
-                            BeenAWhileCardView(card: card)
-                        }
-                        .buttonStyle(.plain)
-                    }
+                    JournalHeroView(onNewLog: viewModel.startNewLog, playsSketch: !viewModel.hasPlayedLaunchSketch,
+                                    onSketchStarted: viewModel.launchSketchStarted)
                     recentVisits
                 }
                 .padding(.horizontal, Spacing.gutter)
@@ -28,8 +28,17 @@ struct JournalView: View {
             .journalDestinations(store: store)
             .successToast(message: $viewModel.toastMessage)
             .sheet(isPresented: $viewModel.isPresentingNewVisit) {
-                NewVisitSheet(store: store, onSaved: viewModel.visitSaved)
+                NewVisitSheet(store: store) { Task { await viewModel.visitSaved() } }
             }
+        }
+        // Coming back to the app may follow a change to notification permission in iPhone Settings.
+        .task(id: ReminderRefreshKey(visits: snapshots, isEnabled: remindersEnabled, isActive: scenePhase == .active)) {
+            await viewModel.refreshReminders(visits: snapshots)
+        }
+        .onChange(of: notificationRouter.restaurantToOpen, initial: true) { _, restaurantID in
+            guard let restaurantID else { return }
+            path.append(RestaurantRoute(id: restaurantID))
+            notificationRouter.didOpenRestaurant()
         }
     }
 
@@ -47,6 +56,12 @@ struct JournalView: View {
     }
 }
 
+private struct ReminderRefreshKey: Hashable {
+    let visits: [VisitSnapshot]
+    let isEnabled: Bool
+    let isActive: Bool
+}
+
 private struct JournalRecentVisitsSection: View {
     let rows: [JournalRowDisplay]
 
@@ -56,7 +71,7 @@ private struct JournalRecentVisitsSection: View {
                 Text("Recent visits")
                     .font(.headline)
                 Spacer()
-                Text("Newest first")
+                Text("Experience rating")
                     .font(.caption)
                     .foregroundStyle(.journalMuted)
             }
@@ -77,18 +92,21 @@ private struct JournalRecentVisitsSection: View {
     let container = PreviewData.makeContainer()
     JournalView(store: JournalStore(modelContext: container.mainContext))
         .modelContainer(container)
+        .environment(NotificationRouter())
 }
 
 #Preview("Empty") {
     let container = PreviewData.makeContainer(seeded: false)
     JournalView(store: JournalStore(modelContext: container.mainContext))
         .modelContainer(container)
+        .environment(NotificationRouter())
 }
 
 #Preview("Dark, accessibility size") {
     let container = PreviewData.makeContainer()
     JournalView(store: JournalStore(modelContext: container.mainContext))
         .modelContainer(container)
+        .environment(NotificationRouter())
         .preferredColorScheme(.dark)
         .environment(\.dynamicTypeSize, .accessibility3)
 }

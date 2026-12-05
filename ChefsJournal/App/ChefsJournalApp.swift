@@ -1,12 +1,16 @@
 import os
 import SwiftData
 import SwiftUI
+import UserNotifications
 
 @main
 struct ChefsJournalApp: App {
     @State private var modelContainer: ModelContainer
     @State private var journalStore: JournalStore
     @State private var didFailToOpenStore: Bool
+    @State private var notificationRouter: NotificationRouter
+    /// Kept here because the notification center holds its delegate weakly.
+    @State private var notificationDelegate: NotificationDelegate
     @AppStorage(PreferenceKey.iCloudSyncEnabled) private var isSyncEnabled = false
 
     init() {
@@ -15,12 +19,19 @@ struct ChefsJournalApp: App {
         _journalStore = State(initialValue: JournalStore(modelContext: launch.container.mainContext))
         _didFailToOpenStore = State(initialValue: launch.didFailToOpenStore)
         SystemControlAppearance.apply()
+        // Set before launch finishes so a tap that opened the app is not missed.
+        let router = NotificationRouter()
+        let delegate = NotificationDelegate(router: router)
+        UNUserNotificationCenter.current().delegate = delegate
+        _notificationRouter = State(initialValue: router)
+        _notificationDelegate = State(initialValue: delegate)
     }
 
     var body: some Scene {
         WindowGroup {
             RootTabView(store: journalStore)
                 .id(ObjectIdentifier(modelContainer))
+                .environment(notificationRouter)
                 .onChange(of: isSyncEnabled) { rebuildContainer() }
                 .alert("Your journal couldn’t be opened", isPresented: $didFailToOpenStore) {
                     Button("OK", role: .cancel) {}
