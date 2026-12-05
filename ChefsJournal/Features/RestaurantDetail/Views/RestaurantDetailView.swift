@@ -19,7 +19,7 @@ struct RestaurantDetailView: View {
                 RestaurantHeaderView(display: display)
                 HeadsUpBannerView(lines: display.headsUpLines)
                 ExperienceHistorySection(display: display)
-                RestaurantDishesSection(restaurantID: restaurantID, dishes: display.dishes,
+                RestaurantDishesSection(restaurantName: display.name, dishes: display.dishes,
                                         chips: display.filterChips, selection: $viewModel.dishFilter)
                 RestaurantVisitsSection(rows: display.visits) { row in
                     visitForActions = visits.first { $0.id == row.id }
@@ -42,8 +42,6 @@ struct RestaurantDetailView: View {
         .onChange(of: viewModel.didRemoveRestaurant) { _, removed in if removed { dismiss() } }
         .onChange(of: visits.isEmpty) { _, isEmpty in if isEmpty { dismiss() } }
     }
-
-    private var restaurantID: UUID? { visits.first?.restaurant?.id }
 }
 
 /// The visit action sheet and delete confirmation, using the Figma copy.

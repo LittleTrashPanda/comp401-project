@@ -14,6 +14,7 @@ struct DishSnapshot: Sendable, Hashable, Identifiable {
     var visitType = VisitType.dineIn
     var restaurantID = UUID()
     var restaurantName = ""
+    var restaurantArea = ""
     var orderedBy: DinerReference?
     var flags: [FlagSnapshot] = []
 
@@ -68,6 +69,7 @@ extension DishSnapshot {
             visitType: visit.visitType,
             restaurantID: visit.restaurant?.id ?? UUID(),
             restaurantName: visit.restaurant?.name ?? "",
+            restaurantArea: visit.restaurant?.area ?? "",
             orderedBy: dish.orderedBy.map { DinerReference(id: $0.id, name: $0.name) },
             flags: (dish.flags ?? []).map { flag in
                 FlagSnapshot(tag: flag.tag, problemFor: (flag.problemFor ?? []).map { DinerReference(id: $0.id, name: $0.name) })

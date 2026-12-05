@@ -115,7 +115,7 @@ private struct HistoryResultsSection: View {
     private func route(for result: HistoryResult) -> HistoryRoute {
         switch result.kind {
         case .restaurant: .restaurant(RestaurantRoute(id: result.restaurantID))
-        case .dish: .dish(DishRoute(restaurantID: result.restaurantID, dishName: result.name))
+        case .dish: .dish(DishRoute(restaurantName: result.restaurantName, dishName: result.name))
         }
     }
 }

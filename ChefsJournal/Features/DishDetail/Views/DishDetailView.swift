@@ -1,8 +1,11 @@
 import SwiftData
 import SwiftUI
 
+/// A dish at every location of one restaurant: title, photo gallery, averages, every entry and a comparison.
+/// Tapping an entry, or a Compare row, opens that entry's sheet.
 struct DishDetailView: View {
     let route: DishRoute
+    private let store: any JournalStoreProtocol
 
     @StateObject private var viewModel: DishDetailViewModel
     @Query(sort: \Visit.date, order: .reverse) private var visits: [Visit]
@@ -10,6 +13,7 @@ struct DishDetailView: View {
 
     init(store: any JournalStoreProtocol, route: DishRoute) {
         self.route = route
+        self.store = store
         _viewModel = StateObject(wrappedValue: DishDetailViewModel(store: store))
     }
 
@@ -24,100 +28,75 @@ struct DishDetailView: View {
         }
         .background(.journalPaper)
         .navigationBarTitleDisplayMode(.inline)
-        .modifier(DishDetailDialogs(viewModel: viewModel, instanceCount: instanceCount))
-        .sheet(item: $viewModel.editorContext) { context in
-            DishEditorSheet(context: context, suggestions: [], diners: viewModel.diners, onDone: viewModel.saveEdit)
+        .sheet(item: $viewModel.selectedEntry, onDismiss: viewModel.entrySheetDidClose) { selection in
+            DishEntrySheet(route: route, selection: selection, viewModel: viewModel)
+        }
+        .navigationDestination(item: $viewModel.otherRestaurantRoute) { otherRoute in
+            DishDetailView(store: store, route: otherRoute)
+        }
+        .alert("Something went wrong", isPresented: pageErrorBinding) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(viewModel.errorMessage ?? "")
         }
         .task { viewModel.loadDiners() }
         .onChange(of: viewModel.shouldDismiss) { _, shouldDismiss in if shouldDismiss { dismiss() } }
     }
 
-    private var instanceCount: Int {
-        viewModel.display(for: visits, route: route)?.instances.count ?? 0
-    }
-
     private func content(_ display: DishDetailDisplay) -> some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: Spacing.section) {
-                DishHeroView(photoData: latestEntry(display)?.photoData, display: display)
-                DishInstancesSection(display: display) { instance in
-                    if let entry = viewModel.entry(withID: instance.id, in: visits) { viewModel.beginEditing(entry) }
+        let photoEntries = display.photoEntries
+        return ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.section) {
+                DishTitleHeader(display: display)
+                if !photoEntries.isEmpty {
+                    DishPhotoGallery(entries: photoEntries) { id in viewModel.entry(withID: id, in: visits)?.photoData }
                 }
+                SummaryStripView(columns: [
+                    .init(value: display.averageTasteText, caption: "Avg. taste"),
+                    .init(value: display.averageValueText, caption: "Avg. value"),
+                    .init(value: display.lastOrderedText, caption: "Last ordered"),
+                ])
+                DishEntriesSection(entries: display.entries, onSelect: viewModel.select)
                 if display.comparison.count > 1 {
-                    DishCompareSection(rows: display.comparison)
-                }
-                if let latest = latestEntry(display) {
-                    Button("Delete this dish entry", systemImage: "trash", role: .destructive) {
-                        viewModel.requestDelete(latest)
-                    }
-                    .buttonStyle(OutlineButtonStyle(tint: .journalTomato))
+                    DishCompareSection(rows: display.comparison, onSelect: viewModel.select)
                 }
             }
             .padding(.horizontal, Spacing.gutter)
             .padding(.bottom, Spacing.section)
         }
-        .toolbar {
-            if let latest = latestEntry(display) {
-                Button("Edit") { viewModel.beginEditing(latest) }
-            }
-        }
     }
 
-    private func latestEntry(_ display: DishDetailDisplay) -> DishEntry? {
-        viewModel.entry(withID: display.latest.id, in: visits)
+    /// Errors raised while an entry's sheet is open are shown on that sheet instead.
+    private var pageErrorBinding: Binding<Bool> {
+        Binding(get: { viewModel.errorMessage != nil && viewModel.selectedEntry == nil },
+                set: { if !$0, viewModel.errorMessage != nil { viewModel.errorMessage = nil } })
     }
 }
 
-private struct DishDetailDialogs: ViewModifier {
-    @ObservedObject var viewModel: DishDetailViewModel
-    let instanceCount: Int
-
-    func body(content: Content) -> some View {
-        content
-            .alert("Delete this dish entry?", isPresented: deletionBinding) {
-                Button("Delete Dish", role: .destructive) { viewModel.confirmDeleteDish(instanceCount: instanceCount) }
-                if viewModel.pendingDishIsLastInVisit {
-                    Button("Delete Visit", role: .destructive, action: viewModel.confirmDeleteVisit)
-                }
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                Text(viewModel.pendingDishIsLastInVisit
-                     ? "This is the only dish in its visit. You can delete just the dish, or the whole visit."
-                     : "This removes it from that visit. Other visits are not affected.")
-            }
-            .alert("Something went wrong", isPresented: errorBinding) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text(viewModel.errorMessage ?? "")
-            }
-    }
-
-    private var deletionBinding: Binding<Bool> {
-        Binding(get: { viewModel.dishPendingDeletion != nil }, set: { if !$0, viewModel.dishPendingDeletion != nil { viewModel.dishPendingDeletion = nil } })
-    }
-
-    private var errorBinding: Binding<Bool> {
-        Binding(get: { viewModel.errorMessage != nil }, set: { if !$0, viewModel.errorMessage != nil { viewModel.errorMessage = nil } })
-    }
-}
-
-#Preview("Two instances") {
+#Preview("Several entries") {
     let container = PreviewData.makeContainer()
-    let bella = PreviewData.restaurantID(named: "Bella Italia", in: container)
     NavigationStack {
         DishDetailView(store: JournalStore(modelContext: container.mainContext),
-                       route: DishRoute(restaurantID: bella, dishName: "Tiramisu"))
+                       route: DishRoute(restaurantName: "Bella Italia", dishName: "Spaghetti Carbonara"))
     }
     .modelContainer(container)
 }
 
-#Preview("Accessibility size") {
+#Preview("One entry, accessibility size") {
     let container = PreviewData.makeContainer()
-    let sakura = PreviewData.restaurantID(named: "Sakura Sushi", in: container)
     NavigationStack {
         DishDetailView(store: JournalStore(modelContext: container.mainContext),
-                       route: DishRoute(restaurantID: sakura, dishName: "California Roll"))
+                       route: DishRoute(restaurantName: "Sakura Sushi", dishName: "California Roll"))
     }
     .modelContainer(container)
     .environment(\.dynamicTypeSize, .accessibility3)
+}
+
+#Preview("Not found") {
+    let container = PreviewData.makeContainer(seeded: false)
+    NavigationStack {
+        DishDetailView(store: JournalStore(modelContext: container.mainContext),
+                       route: DishRoute(restaurantName: "Nowhere", dishName: "Nothing"))
+    }
+    .modelContainer(container)
 }

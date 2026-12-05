@@ -126,6 +126,27 @@ struct HistoryQueryEngineTests {
         #expect(try results(filter).first?.average == 7.0)
     }
 
+    @Test func dishAtTwoLocationsOfOneRestaurantIsOneRow() {
+        let butler = VisitSnapshot(date: now, experienceScore: 8, restaurantID: UUID(), restaurantName: "Chipotle",
+                                   restaurantArea: "Butler",
+                                   dishes: [DishSnapshot(name: "Burrito", tasteScore: 8, valueScore: 6, date: now,
+                                                         restaurantName: "Chipotle", restaurantArea: "Butler")])
+        let washington = VisitSnapshot(date: now, experienceScore: 6, restaurantID: UUID(), restaurantName: "Chipotle",
+                                       restaurantArea: "Washington",
+                                       dishes: [DishSnapshot(name: "burrito", tasteScore: 6, valueScore: 6, date: now,
+                                                             restaurantName: "Chipotle", restaurantArea: "Washington")])
+        var filter = HistoryFilter()
+        filter.segment = .dishes
+
+        let found = HistoryQueryEngine.results(restaurants: RestaurantSnapshot.grouping([butler, washington]),
+                                               filter: filter, now: now)
+
+        #expect(found.count == 1)
+        #expect(found.first?.visitCount == 2)
+        #expect(found.first?.average == 7.0)
+        #expect(found.first?.restaurantArea == "")
+    }
+
     @Test func emptyJournalReturnsNoResults() {
         #expect(HistoryQueryEngine.results(restaurants: [], filter: HistoryFilter(), now: now).isEmpty)
     }

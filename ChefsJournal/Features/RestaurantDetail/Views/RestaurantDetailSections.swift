@@ -61,7 +61,7 @@ struct ExperienceHistorySection: View {
 
 /// "Dishes — Best first": the latest instance of each dish.
 struct RestaurantDishesSection: View {
-    let restaurantID: UUID?
+    let restaurantName: String
     let dishes: [RestaurantDishRow]
     let chips: [DishFilterChip]
     @Binding var selection: RestaurantDishFilter
@@ -87,12 +87,10 @@ struct RestaurantDishesSection: View {
                     .padding(.vertical, Spacing.s)
             }
             ForEach(dishes) { dish in
-                if let restaurantID {
-                    NavigationLink(value: DishRoute(restaurantID: restaurantID, dishName: dish.name)) {
-                        RestaurantDishRowView(dish: dish)
-                    }
-                    .buttonStyle(.plain)
+                NavigationLink(value: DishRoute(restaurantName: restaurantName, dishName: dish.name)) {
+                    RestaurantDishRowView(dish: dish)
                 }
+                .buttonStyle(.plain)
                 Divider().overlay(.journalRule)
             }
         }
