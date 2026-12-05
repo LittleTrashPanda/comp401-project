@@ -1,10 +1,13 @@
 import SwiftUI
+import UIKit
 
 struct SettingsView: View {
     let store: any JournalStoreProtocol
 
     @AppStorage(PreferenceKey.iCloudSyncEnabled) private var isSyncEnabled = false
     @AppStorage(PreferenceKey.insightsOptIn) private var isInsightsOptedIn = false
+    @StateObject private var reminderSettings = ReminderSettingsViewModel()
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         NavigationStack {
@@ -17,6 +20,10 @@ struct SettingsView: View {
                         Label("Diners", systemImage: "person.2")
                     }
                 }
+                ReminderSettingsSection(viewModel: reminderSettings)
+                #if DEBUG
+                TestReminderSection(viewModel: reminderSettings, store: store)
+                #endif
                 Section("Your data") {
                     SettingsRow(route: .backup, title: "Backup & Sync", systemImage: "icloud",
                                 detail: CloudSyncConfiguration.isAvailable && isSyncEnabled ? "On" : "Off")
@@ -36,6 +43,62 @@ struct SettingsView: View {
                 case .privacy: PrivacyInsightsView()
                 }
             }
+        }
+        // Re-checked on return, in case notifications were turned on or off in iPhone Settings.
+        .task(id: scenePhase == .active) { await reminderSettings.loadAuthorization() }
+    }
+}
+
+#if DEBUG
+/// Sends a real reminder in a few seconds. Only in builds run from Xcode, never in the App Store version.
+private struct TestReminderSection: View {
+    @ObservedObject var viewModel: ReminderSettingsViewModel
+    let store: any JournalStoreProtocol
+
+    var body: some View {
+        Section {
+            Button("Send a test reminder", systemImage: "bell.badge") {
+                Task { await viewModel.sendTestReminder(from: store) }
+            }
+            .accessibilityIdentifier("sendTestReminderButton")
+            if let status = viewModel.testReminderStatus {
+                Text(status)
+                    .font(.footnote)
+                    .foregroundStyle(.journalMuted)
+            }
+        } header: {
+            Text("Testing")
+        } footer: {
+            Text("Only shown in builds run from Xcode. Tap the reminder when it arrives to check it opens the restaurant.")
+        }
+    }
+}
+#endif
+
+/// The Been-a-while reminders switch, with a way into iPhone Settings if notifications are blocked there.
+private struct ReminderSettingsSection: View {
+    @ObservedObject var viewModel: ReminderSettingsViewModel
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        Section {
+            Toggle(isOn: Binding(get: { viewModel.isSwitchOn },
+                                 set: { isOn in Task { await viewModel.setEnabled(isOn) } })) {
+                Label("Been-a-while reminders", systemImage: "bell")
+            }
+            .tint(.journalCobalt)
+            .accessibilityIdentifier("beenAWhileRemindersToggle")
+            if viewModel.needsSystemPermission {
+                Button("Allow notifications in iPhone Settings", systemImage: "gear") {
+                    if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
+                }
+            }
+        } header: {
+            Text("Reminders")
+        } footer: {
+            Text(viewModel.needsSystemPermission
+                 ? "Notifications are turned off for Chef's Journal in iPhone Settings."
+                 : "A reminder at 5 PM when a restaurant you rate 8 or higher hasn't seen you in 3 weeks.")
         }
     }
 }

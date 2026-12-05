@@ -84,9 +84,17 @@ enum Sizing {
     static let heroAspectRatio: CGFloat = 4.0 / 3.0
     static let heroPhotoSide: CGFloat = 360
     static let avatar: CGFloat = 40
+    /// The pencil in the Journal's burger sketch.
+    static let sketchPencil: CGFloat = 22
 }
 
 enum Timing {
     static let successToastDuration: Duration = .seconds(2.6)
+    /// Pause before the Journal's burger sketch starts, so it begins once the screen has settled.
+    static let sketchDelay: Duration = .milliseconds(400)
+    /// How long the pencil takes to draw the whole burger. Raise it to slow the sketch down.
+    static let sketchDuration: Double = 2.6
+    /// One frame or so between clearing the sketch and redrawing it.
+    static let sketchResetPause: Duration = .milliseconds(30)
 }
 

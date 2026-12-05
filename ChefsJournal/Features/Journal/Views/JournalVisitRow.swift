@@ -11,7 +11,7 @@ struct JournalVisitRow: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.s))
             : AnyLayout(HStackLayout(alignment: .center, spacing: Spacing.s))
         layout {
-            PhotoThumbnailView(photoData: photoData, placeholderText: row.initials)
+            PhotoThumbnailView(photoData: photoData, placeholderText: row.initials, shape: .square)
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(row.dateLine)
                     .font(.caption)
@@ -26,7 +26,7 @@ struct JournalVisitRow: View {
                     .lineLimit(2)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            ExperienceStampView(score: row.experienceScore, size: .compact)
+            ExperienceStampView(score: row.experienceScore, size: .compact, tint: .journalCobalt)
         }
         .padding(.vertical, Spacing.s)
         .contentShape(.rect)

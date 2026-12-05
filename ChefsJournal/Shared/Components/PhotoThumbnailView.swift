@@ -1,10 +1,12 @@
 import os
 import SwiftUI
 
-/// A dish photo cropped to a circle or arch, or an initials placeholder when there's no photo.
+/// A dish photo cropped to a circle, square, arch or hero shape, or an initials placeholder when there's no photo.
 struct PhotoThumbnailView: View {
     enum Shape {
         case circle
+        /// Softly rounded corners, so a photo reads as food rather than a profile picture.
+        case square
         case arched
         /// Fills the proposed width; `side` only sets the decode size.
         case hero
@@ -50,6 +52,9 @@ struct PhotoThumbnailView: View {
         case .circle:
             UnevenRoundedRectangle(cornerRadii: .init(topLeading: side / 2, bottomLeading: side / 2,
                                                       bottomTrailing: side / 2, topTrailing: side / 2))
+        case .square:
+            UnevenRoundedRectangle(cornerRadii: .init(topLeading: Radius.small, bottomLeading: Radius.small,
+                                                      bottomTrailing: Radius.small, topTrailing: Radius.small))
         case .arched:
             UnevenRoundedRectangle(cornerRadii: .init(topLeading: Radius.arch, bottomLeading: Radius.small,
                                                       bottomTrailing: Radius.small, topTrailing: Radius.arch))

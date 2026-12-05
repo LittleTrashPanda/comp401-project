@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Tomato circular stamp showing the restaurant experience score.
+/// Circular stamp showing the restaurant experience score, tomato unless a tint is given.
 struct ExperienceStampView: View {
     enum Size {
         case regular
@@ -9,6 +9,7 @@ struct ExperienceStampView: View {
 
     let score: Int
     var size: Size = .regular
+    var tint: Color = .journalTomato
 
     @ScaledMetric(relativeTo: .title) private var regularDiameter = Sizing.experienceStampRegular
     @ScaledMetric(relativeTo: .body) private var compactDiameter = Sizing.experienceStampCompact
@@ -25,10 +26,10 @@ struct ExperienceStampView: View {
                     .lineLimit(1)
             }
         }
-        .foregroundStyle(.journalTomato)
+        .foregroundStyle(tint)
         .padding(Spacing.xxs)
         .frame(width: diameter, height: diameter)
-        .overlay(Circle().strokeBorder(.journalTomato, lineWidth: Sizing.stampStroke))
+        .overlay(Circle().strokeBorder(tint, lineWidth: Sizing.stampStroke))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Experience \(score) out of 10"))
     }

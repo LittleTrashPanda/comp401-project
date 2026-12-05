@@ -3,8 +3,16 @@ import Testing
 @testable import ChefsJournal
 
 struct BeenAWhileFinderTests {
-    private let calendar = Calendar(identifier: .gregorian)
-    private let now = Date(timeIntervalSince1970: 1_800_000_000)
+    private let calendar: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "America/New_York") ?? .current
+        return calendar
+    }()
+
+    /// Noon on a fixed day, so "next 5 PM" is later the same day.
+    private var now: Date {
+        calendar.date(from: DateComponents(year: 2026, month: 12, day: 5, hour: 12)) ?? .now
+    }
 
     private func restaurant(_ name: String, scores: [Int], lastVisitDaysAgo: Int) -> RestaurantSnapshot {
         let id = UUID()
@@ -15,31 +23,52 @@ struct BeenAWhileFinderTests {
         return RestaurantSnapshot(id: id, name: name, visits: visits)
     }
 
-    @Test func averageOfExactlyEightAtTwentyOneDaysIsIncluded() {
-        let found = BeenAWhileFinder.suggestions(restaurants: [restaurant("A", scores: [8, 8], lastVisitDaysAgo: 21)],
-                                                 now: now, calendar: calendar)
-        #expect(found.map(\.name) == ["A"])
+    private func plan(_ restaurants: [RestaurantSnapshot], alreadyReminded: Set<String> = []) -> BeenAWhilePlan {
+        BeenAWhileFinder.plan(restaurants: restaurants, now: now, alreadyReminded: alreadyReminded, calendar: calendar)
     }
 
-    @Test func averageBelowEightIsExcluded() {
-        let found = BeenAWhileFinder.suggestions(restaurants: [restaurant("A", scores: [8, 8, 8, 8, 8, 8, 8, 8, 8, 7], lastVisitDaysAgo: 30)],
-                                                 now: now, calendar: calendar)
-        #expect(found.isEmpty)
+    private func fivePM(daysFromNow days: Int) -> Date? {
+        calendar.date(byAdding: .day, value: days, to: now)
+            .flatMap { calendar.date(bySettingHour: 17, minute: 0, second: 0, of: $0) }
     }
 
-    @Test func twentyDaysIsExcluded() {
-        let found = BeenAWhileFinder.suggestions(restaurants: [restaurant("A", scores: [9], lastVisitDaysAgo: 20)],
-                                                 now: now, calendar: calendar)
-        #expect(found.isEmpty)
+    @Test func favouriteIsRemindedAtFivePMOnTheDayItReachesThreeWeeks() {
+        let found = plan([restaurant("A", scores: [9], lastVisitDaysAgo: 5)])
+        #expect(found.reminders.map(\.fireDate) == [fivePM(daysFromNow: 16)])
     }
 
-    @Test func atMostTwoSortedByAverage() {
+    @Test func averageBelowEightGetsNoReminder() {
+        let found = plan([restaurant("A", scores: [8, 8, 8, 8, 8, 8, 8, 8, 8, 7], lastVisitDaysAgo: 30)])
+        #expect(found.reminders.isEmpty)
+        #expect(found.currentIDs.isEmpty)
+    }
+
+    @Test func alreadyDueFavouriteIsRemindedAtTheNextFivePM() {
+        let found = plan([restaurant("A", scores: [8, 8], lastVisitDaysAgo: 21)])
+        #expect(found.reminders.map(\.fireDate) == [fivePM(daysFromNow: 0)])
+    }
+
+    @Test func alreadyRemindedStretchIsNotRemindedAgain() throws {
+        let hearthside = restaurant("Hearthside", scores: [9], lastVisitDaysAgo: 30)
+        let id = try #require(plan([hearthside]).reminders.first?.id)
+
+        let again = plan([hearthside], alreadyReminded: [id])
+
+        #expect(again.reminders.isEmpty)
+        #expect(again.currentIDs == [id])
+    }
+
+    @Test func overdueRemindersAreCappedAtTwoBestFirst() {
         let restaurants = [
-            restaurant("A", scores: [8], lastVisitDaysAgo: 30),
-            restaurant("B", scores: [10], lastVisitDaysAgo: 30),
-            restaurant("C", scores: [9], lastVisitDaysAgo: 30),
+            restaurant("Good", scores: [8], lastVisitDaysAgo: 40),
+            restaurant("Best", scores: [10], lastVisitDaysAgo: 40),
+            restaurant("Better", scores: [9], lastVisitDaysAgo: 40),
         ]
-        let found = BeenAWhileFinder.suggestions(restaurants: restaurants, now: now, calendar: calendar)
-        #expect(found.map(\.name) == ["B", "C"])
+        #expect(plan(restaurants).reminders.map(\.restaurantName) == ["Best", "Better"])
+    }
+
+    @Test func nextReminderTimeRollsOverAfterFivePM() throws {
+        let evening = try #require(calendar.date(bySettingHour: 18, minute: 0, second: 0, of: now))
+        #expect(BeenAWhileFinder.nextReminderTime(after: evening, calendar: calendar) == fivePM(daysFromNow: 1))
     }
 }
