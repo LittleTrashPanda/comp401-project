@@ -4,6 +4,9 @@ import os
 
 @MainActor
 final class DishDetailViewModel: ObservableObject {
+    @Published var selectedEntry: DishEntrySelection?
+    /// Another restaurant's page for this dish, pushed once the entry sheet has closed.
+    @Published var otherRestaurantRoute: DishRoute?
     @Published var editorContext: DishEditorContext?
     @Published var dishPendingDeletion: DishEntry?
     @Published var errorMessage: String?
@@ -12,6 +15,7 @@ final class DishDetailViewModel: ObservableObject {
 
     private let store: any JournalStoreProtocol
     private var entryBeingEdited: DishEntry?
+    private var routeAfterSheetCloses: DishRoute?
 
     init(store: any JournalStoreProtocol) {
         self.store = store
@@ -25,33 +29,41 @@ final class DishDetailViewModel: ObservableObject {
 
     static func makeDisplay(from visits: [VisitSnapshot], route: DishRoute, now: Date,
                             locale: Locale = .autoupdatingCurrent) -> DishDetailDisplay? {
-        let key = route.dishName.matchingKey
-        let restaurantVisits = visits.filter { $0.restaurantID == route.restaurantID }
-        let instances = restaurantVisits
-            .flatMap(\.dishes)
-            .filter { $0.matchingKey == key }
+        let dishKey = route.dishName.matchingKey
+        let restaurantKey = route.restaurantName.matchingKey
+        let allDishes = visits.flatMap(\.dishes)
+        let instances = allDishes
+            .filter { $0.matchingKey == dishKey && $0.restaurantName.matchingKey == restaurantKey }
             .sorted { $0.date > $1.date }
         guard let latest = instances.first else { return nil }
         let averageTaste = RestaurantStatsCalculator.average(of: instances.map(\.tasteScore)) ?? 0
         let averageValue = RestaurantStatsCalculator.average(of: instances.map(\.valueScore)) ?? 0
         return DishDetailDisplay(
-            restaurantName: restaurantVisits.first?.restaurantName ?? latest.restaurantName,
             name: latest.name,
-            latest: latest,
-            instances: instances,
+            restaurantName: latest.restaurantName,
             averageTasteText: ScoreFormatting.average(averageTaste, locale: locale),
             averageValueText: ScoreFormatting.average(averageValue, locale: locale),
-            lastOrdered: latest.date,
             lastOrderedText: latest.date.lastVisitedDescription(relativeTo: now).string(in: locale),
-            tastePoints: instances.reversed().map { ScoreChartView.Point(date: $0.date, score: $0.tasteScore) },
-            valuePoints: instances.reversed().map { ScoreChartView.Point(date: $0.date, score: $0.valueScore) },
-            trend: TrendCalculator.trend(for: instances.reversed().map(\.tasteScore)),
-            comparison: DishComparison.rows(for: route.dishName, currentRestaurantID: route.restaurantID,
-                                            dishes: visits.flatMap(\.dishes))
+            entries: instances.map(entryDisplay(for:)),
+            comparison: DishComparison.rows(for: route.dishName, currentRestaurantName: latest.restaurantName,
+                                            dishes: allDishes)
         )
     }
 
-    // MARK: Actions
+    private static func entryDisplay(for dish: DishSnapshot) -> DishEntryDisplay {
+        DishEntryDisplay(
+            id: dish.id, dishName: dish.name, restaurantName: dish.restaurantName, date: dish.date, placeTitle: placeTitle(name: dish.restaurantName, area: dish.restaurantArea),
+            note: dish.note, tasteScore: dish.tasteScore, valueScore: dish.valueScore,
+            wouldOrderAgain: dish.wouldOrderAgain, hasPhoto: dish.hasPhoto, orderedByName: dish.orderedBy?.name,
+            tagTitles: dish.flags.map { DietaryTag.title(for: $0.tag) }
+        )
+    }
+
+    static func placeTitle(name: String, area: String) -> String {
+        area.isEmpty ? name : String(localized: "\(name) – \(area)")
+    }
+
+    // MARK: Entries
 
     func loadDiners() {
         do {
@@ -64,6 +76,38 @@ final class DishDetailViewModel: ObservableObject {
 
     func entry(withID id: UUID, in visits: [Visit]) -> DishEntry? {
         visits.lazy.flatMap { $0.dishes ?? [] }.first { $0.id == id }
+    }
+
+    /// Any entry in the journal, so Compare rows for other restaurants can open the same sheet.
+    func entryDisplay(withID id: UUID, in visits: [Visit]) -> DishEntryDisplay? {
+        guard let entry = entry(withID: id, in: visits), let visit = entry.visit else { return nil }
+        return Self.entryDisplay(for: DishSnapshot(entry, visit: visit))
+    }
+
+    func select(_ row: ComparisonRow) {
+        selectedEntry = DishEntrySelection(id: row.latestEntryID)
+    }
+
+    /// True for an entry from a different restaurant than the page's, opened from Compare.
+    func isFromOtherRestaurant(_ entry: DishEntryDisplay, route: DishRoute) -> Bool {
+        entry.restaurantName.matchingKey != route.restaurantName.matchingKey
+    }
+
+    /// Closes the sheet, then opens every entry of this dish at the entry's restaurant.
+    func viewAllEntries(at entry: DishEntryDisplay) {
+        routeAfterSheetCloses = DishRoute(restaurantName: entry.restaurantName, dishName: entry.dishName)
+        selectedEntry = nil
+    }
+
+    /// Pushing while the sheet is still closing can be dropped, so the push waits for the sheet to finish.
+    func entrySheetDidClose() {
+        guard let route = routeAfterSheetCloses else { return }
+        routeAfterSheetCloses = nil
+        otherRestaurantRoute = route
+    }
+
+    func select(_ entry: DishEntryDisplay) {
+        selectedEntry = DishEntrySelection(id: entry.id)
     }
 
     func beginEditing(_ entry: DishEntry) {
@@ -82,6 +126,8 @@ final class DishDetailViewModel: ObservableObject {
         }
     }
 
+    // MARK: Deleting one entry
+
     func requestDelete(_ entry: DishEntry) {
         dishPendingDeletion = entry
     }
@@ -91,18 +137,26 @@ final class DishDetailViewModel: ObservableObject {
         (dishPendingDeletion?.visit?.dishes?.count ?? 0) <= 1
     }
 
-    func confirmDeleteDish(instanceCount: Int) {
+    /// `leavesPageEmpty` is true when the entry is the last one this page shows.
+    func confirmDeleteDish(leavesPageEmpty: Bool) {
         guard let dish = dishPendingDeletion else { return }
         dishPendingDeletion = nil
         perform { try store.deleteDish(dish) }
-        shouldDismiss = errorMessage == nil && instanceCount <= 1
+        finishDeletion(leavesPageEmpty: leavesPageEmpty)
     }
 
-    func confirmDeleteVisit() {
+    func confirmDeleteVisit(leavesPageEmpty: Bool) {
         guard let visit = dishPendingDeletion?.visit else { return }
         dishPendingDeletion = nil
         perform { try store.deleteVisit(visit) }
-        shouldDismiss = errorMessage == nil
+        finishDeletion(leavesPageEmpty: leavesPageEmpty)
+    }
+
+    /// Closes the entry's sheet, and the page too when no entries of the dish are left.
+    private func finishDeletion(leavesPageEmpty: Bool) {
+        guard errorMessage == nil else { return }
+        selectedEntry = nil
+        shouldDismiss = leavesPageEmpty
     }
 
     private func perform(_ operation: () throws -> Void) {

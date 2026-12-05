@@ -33,6 +33,7 @@ extension Font {
     static let journalLargeTitle = Font.system(.largeTitle, design: .serif)
     static let journalTitle = Font.system(.title, design: .serif)
     static let journalCardTitle = Font.system(.title2, design: .serif)
+    static let journalSubtitle = Font.system(.title3, design: .serif)
     static let journalRowName = Font.system(.body, design: .serif).weight(.semibold)
     static let journalScore = Font.system(.title3, design: .serif).monospacedDigit()
     static let journalLargeScore = Font.system(.largeTitle, design: .serif).monospacedDigit()

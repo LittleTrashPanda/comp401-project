@@ -19,7 +19,7 @@ struct DishComparisonTests {
     }
 
     @Test func matchesTrimmedCaseInsensitiveNameAndUsesLatestPerRestaurant() {
-        let rows = DishComparison.rows(for: "california roll ", currentRestaurantID: sakura, dishes: dishes)
+        let rows = DishComparison.rows(for: "california roll ", currentRestaurantName: "Sakura Sushi", dishes: dishes)
 
         #expect(rows.map(\.restaurantName) == ["Tokyo House", "Sakura Sushi"])
         #expect(rows.map(\.tasteScore) == [8, 7])
@@ -27,14 +27,24 @@ struct DishComparisonTests {
         #expect(rows.map(\.isCurrent) == [false, true])
     }
 
+    @Test func rowsShowLastVisitScoresWithAveragesOfEveryVisit() throws {
+        let rows = DishComparison.rows(for: "California Roll", currentRestaurantName: "Sakura Sushi", dishes: dishes)
+        let sakuraRow = try #require(rows.first { $0.restaurantName == "Sakura Sushi" })
+
+        #expect(sakuraRow.tasteScore == 7)
+        #expect(sakuraRow.valueScore == 9)
+        #expect(sakuraRow.averageTaste == 6.0)
+        #expect(sakuraRow.averageValue == 7.0)
+        #expect(sakuraRow.entryCount == 2)
+    }
+
     @Test func noMatchGivesEmptyArray() {
-        #expect(DishComparison.rows(for: "Ramen", currentRestaurantID: sakura, dishes: dishes).isEmpty)
+        #expect(DishComparison.rows(for: "Ramen", currentRestaurantName: "Sakura Sushi", dishes: dishes).isEmpty)
     }
 
     @Test func seededCaliforniaRollComparesTokyoAndSakura() async throws {
         let visits = try await PreviewData.visitSnapshots(now: .now)
-        let sakuraID = try #require(visits.first { $0.restaurantName == "Sakura Sushi" }?.restaurantID)
-        let rows = DishComparison.rows(for: "California Roll", currentRestaurantID: sakuraID, dishes: visits.flatMap(\.dishes))
+        let rows = DishComparison.rows(for: "California Roll", currentRestaurantName: "Sakura Sushi", dishes: visits.flatMap(\.dishes))
         #expect(rows.map(\.restaurantName) == ["Tokyo House", "Sakura Sushi"])
         #expect(rows.first?.tasteScore == 8)
         #expect(rows.first?.valueScore == 6)

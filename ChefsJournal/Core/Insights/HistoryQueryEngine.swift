@@ -46,34 +46,37 @@ enum HistoryQueryEngine {
 
     // MARK: Dishes
 
+    /// One row per dish per restaurant name, so a dish eaten at several locations of a chain is a single row.
     private static func dishResults(_ restaurants: [RestaurantSnapshot], filter: HistoryFilter) -> [HistoryResult] {
-        restaurants.flatMap { restaurant in
-            Dictionary(grouping: restaurant.dishes, by: \.matchingKey).values.compactMap { instances in
-                dishCandidate(instances.sorted { $0.date < $1.date }, restaurant: restaurant, filter: filter)
+        let dishes = restaurants.flatMap(\.dishes)
+        return Dictionary(grouping: dishes) { "\($0.restaurantName.matchingKey)|\($0.matchingKey)" }
+            .values.compactMap { instances in
+                dishCandidate(instances.sorted { $0.date < $1.date }, filter: filter)
             }
-        }
     }
 
-    private static func dishCandidate(_ oldestFirst: [DishSnapshot], restaurant: RestaurantSnapshot,
-                                      filter: HistoryFilter) -> HistoryResult? {
-        guard let latest = oldestFirst.last, matchesSearch(oldestFirst, restaurant: restaurant, text: filter.searchText),
+    private static func dishCandidate(_ oldestFirst: [DishSnapshot], filter: HistoryFilter) -> HistoryResult? {
+        guard let latest = oldestFirst.last, matchesSearch(oldestFirst, text: filter.searchText),
               dishMatchesAttributes(oldestFirst, latest: latest, filter: filter) else { return nil }
         let scores = switch filter.dishScore {
         case .taste: oldestFirst.map(\.tasteScore)
         case .value: oldestFirst.map(\.valueScore)
         }
         guard let average = RestaurantStatsCalculator.average(of: scores) else { return nil }
+        let areas = Set(oldestFirst.map(\.restaurantArea))
         return HistoryResult(
-            id: "\(restaurant.id.uuidString)|\(latest.matchingKey)", kind: .dish, name: latest.name,
-            restaurantID: restaurant.id, restaurantName: restaurant.name, restaurantArea: restaurant.area,
+            id: "\(latest.restaurantName.matchingKey)|\(latest.matchingKey)", kind: .dish, name: latest.name,
+            restaurantID: latest.restaurantID, restaurantName: latest.restaurantName,
+            // Name the location only when every instance came from the same one.
+            restaurantArea: areas.count == 1 ? latest.restaurantArea : "",
             visitCount: oldestFirst.count, lastVisited: latest.date, average: average
         )
     }
 
-    private static func matchesSearch(_ instances: [DishSnapshot], restaurant: RestaurantSnapshot, text: String) -> Bool {
+    private static func matchesSearch(_ instances: [DishSnapshot], text: String) -> Bool {
         let query = text.trimmed
         guard !query.isEmpty else { return true }
-        let haystacks = [restaurant.name, restaurant.area] + instances.map(\.name)
+        let haystacks = instances.flatMap { [$0.restaurantName, $0.restaurantArea, $0.name] }
         return haystacks.contains { $0.localizedStandardContains(query) }
     }
 
