@@ -14,6 +14,7 @@ struct ChefsJournalApp: App {
         _modelContainer = State(initialValue: launch.container)
         _journalStore = State(initialValue: JournalStore(modelContext: launch.container.mainContext))
         _didFailToOpenStore = State(initialValue: launch.didFailToOpenStore)
+        SystemControlAppearance.apply()
     }
 
     var body: some Scene {

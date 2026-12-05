@@ -9,7 +9,7 @@ struct RootTabView: View {
             Tab("Journal", systemImage: "book.closed") {
                 JournalView(store: store)
             }
-            Tab("History", systemImage: "clock") {
+            Tab("Search", systemImage: "magnifyingglass") {
                 HistoryView(store: store)
             }
             Tab("Settings", systemImage: "gearshape") {

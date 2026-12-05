@@ -14,7 +14,7 @@ protocol DinerStoreProtocol: AnyObject {
 @MainActor
 protocol JournalStoreProtocol: DinerStoreProtocol {
     func restaurants(matching query: String) throws -> [Restaurant]
-    func existingRestaurant(named name: String) throws -> Restaurant?
+    func existingRestaurant(named name: String, area: String) throws -> Restaurant?
     @discardableResult func saveNewVisit(_ draft: VisitDraft) throws -> Visit
     func updateVisit(_ visit: Visit, with draft: VisitDraft) throws
     func deleteVisit(_ visit: Visit) throws
@@ -42,10 +42,14 @@ final class JournalStore: JournalStoreProtocol {
         return matches.sorted { ($0.lastVisitDate ?? $0.createdAt) > ($1.lastVisitDate ?? $1.createdAt) }
     }
 
-    func existingRestaurant(named name: String) throws -> Restaurant? {
-        let key = name.matchingKey
-        guard !key.isEmpty else { return nil }
-        return try modelContext.fetch(FetchDescriptor<Restaurant>()).first { $0.name.matchingKey == key }
+    /// A restaurant is its name plus its optional area, so one chain can have several locations.
+    func existingRestaurant(named name: String, area: String) throws -> Restaurant? {
+        let nameKey = name.matchingKey
+        guard !nameKey.isEmpty else { return nil }
+        let areaKey = area.matchingKey
+        return try modelContext.fetch(FetchDescriptor<Restaurant>()).first {
+            $0.name.matchingKey == nameKey && $0.area.matchingKey == areaKey
+        }
     }
 
     // MARK: Visits
@@ -149,7 +153,7 @@ final class JournalStore: JournalStoreProtocol {
     // MARK: Helpers
 
     private func findOrCreateRestaurant(for draft: VisitDraft) throws -> Restaurant {
-        if let existing = try existingRestaurant(named: draft.restaurantName) {
+        if let existing = try existingRestaurant(named: draft.restaurantName, area: draft.restaurantArea) {
             return existing
         }
         let restaurant = Restaurant(name: draft.restaurantName.trimmed, area: draft.restaurantArea.trimmed)

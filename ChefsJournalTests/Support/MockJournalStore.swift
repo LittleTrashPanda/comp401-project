@@ -17,8 +17,8 @@ final class MockJournalStore: JournalStoreProtocol {
         return trimmedQuery.isEmpty ? restaurantsToReturn : restaurantsToReturn.filter { $0.name.localizedStandardContains(trimmedQuery) }
     }
 
-    func existingRestaurant(named name: String) throws -> Restaurant? {
-        restaurantsToReturn.first { $0.name.matchingKey == name.matchingKey }
+    func existingRestaurant(named name: String, area: String) throws -> Restaurant? {
+        restaurantsToReturn.first { $0.name.matchingKey == name.matchingKey && $0.area.matchingKey == area.matchingKey }
     }
 
     func saveNewVisit(_ draft: VisitDraft) throws -> Visit {
