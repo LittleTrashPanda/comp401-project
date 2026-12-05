@@ -35,7 +35,7 @@ struct ChooseRestaurantStep: View {
                 .autocorrectionDisabled()
                 .submitLabel(.done)
                 .focused($isSearchFocused)
-                .onSubmit(viewModel.addNewRestaurant)
+                .onSubmit(viewModel.submitSearch)
                 .accessibilityIdentifier("restaurantSearchField")
         }
         .padding(Spacing.s)
@@ -51,7 +51,7 @@ struct ChooseRestaurantStep: View {
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
                     Text("Add “\(viewModel.searchQuery.trimmed)”")
                         .font(.body.weight(.semibold))
-                    Text("Area or address can be added next")
+                    Text(viewModel.isAddingAnotherLocation ? "Add as another location" : "Area or address can be added next")
                         .font(.caption)
                         .foregroundStyle(.journalMuted)
                 }

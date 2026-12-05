@@ -11,10 +11,10 @@ struct HistoryQueryEngineTests {
         return HistoryQueryEngine.results(restaurants: RestaurantSnapshot.grouping(visits), filter: filter, now: now)
     }
 
-    @Test func minimumAverageEightAndThreeWeeksReturnsHearthsideOnly() throws {
+    @Test func restaurantsAverageExperienceWhateverTheDishScore() throws {
         var filter = HistoryFilter()
-        filter.minimumAverage = 8
-        filter.lastVisitedOlderThan = .threeWeeks
+        filter.searchText = "Hearthside"
+        filter.dishScore = .value
 
         let found = try results(filter)
 
@@ -23,10 +23,48 @@ struct HistoryQueryEngineTests {
         #expect(found.first?.average == 8.6)
     }
 
+    @Test func threeMonthsExcludesRestaurantsVisitedSince() {
+        let recent = VisitSnapshot(date: now.addingTimeInterval(-86_400 * 30), experienceScore: 8,
+                                   restaurantID: UUID(), restaurantName: "Recent")
+        let old = VisitSnapshot(date: now.addingTimeInterval(-86_400 * 100), experienceScore: 8,
+                                restaurantID: UUID(), restaurantName: "Old")
+        var filter = HistoryFilter()
+        filter.lastVisitedOlderThan = .threeMonths
+
+        let found = HistoryQueryEngine.results(restaurants: RestaurantSnapshot.grouping([recent, old]), filter: filter, now: now)
+
+        #expect(found.map(\.name) == ["Old"])
+    }
+
     @Test func searchMatchesNoteText() throws {
         var filter = HistoryFilter()
         filter.searchText = "TAKE-OUT"
         #expect(try results(filter).map(\.name) == ["Sakura Sushi"])
+    }
+
+    @Test func searchMatchesArea() throws {
+        var filter = HistoryFilter()
+        filter.searchText = "riverside"
+        #expect(try results(filter).map(\.name) == ["Hearthside Steakhouse"])
+    }
+
+    @Test func sameNameAtTwoAreasGivesTwoRestaurantResults() {
+        let downtownID = UUID()
+        let uptownID = UUID()
+        let visits = [
+            VisitSnapshot(date: now, experienceScore: 8, restaurantID: downtownID,
+                          restaurantName: "Sakura Sushi", restaurantArea: "Downtown"),
+            VisitSnapshot(date: now, experienceScore: 6, restaurantID: downtownID,
+                          restaurantName: "Sakura Sushi", restaurantArea: "Downtown"),
+            VisitSnapshot(date: now, experienceScore: 4, restaurantID: uptownID,
+                          restaurantName: "Sakura Sushi", restaurantArea: "Uptown"),
+        ]
+
+        let found = HistoryQueryEngine.results(restaurants: RestaurantSnapshot.grouping(visits),
+                                               filter: HistoryFilter(), now: now)
+
+        #expect(found.map(\.restaurantArea) == ["Downtown", "Uptown"])
+        #expect(found.map(\.visitCount) == [2, 1])
     }
 
     @Test func searchIsDiacriticInsensitive() throws {
@@ -70,10 +108,12 @@ struct HistoryQueryEngineTests {
         #expect(try results(filter).map(\.restaurantName).sorted() == ["Sakura Sushi", "Tokyo House"])
     }
 
-    @Test func restaurantTasteScoreUsesDishAverages() throws {
+    @Test func dishScoreChoosesTasteOrValue() throws {
         var filter = HistoryFilter()
-        filter.scoreType = .value
-        filter.searchText = "Hearthside"
+        filter.segment = .dishes
+        filter.searchText = "Ribeye"
+        #expect(try results(filter).first?.average == 9.0)
+        filter.dishScore = .value
         #expect(try results(filter).first?.average == 7.0)
     }
 

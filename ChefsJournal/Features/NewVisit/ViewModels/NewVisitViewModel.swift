@@ -80,9 +80,14 @@ final class NewVisitViewModel: ObservableObject {
 
     var isSearching: Bool { !searchQuery.trimmed.isEmpty }
 
-    /// "Add “X”" is offered only when no existing restaurant has exactly that name.
-    var showsAddRow: Bool {
-        isSearching && !searchResults.contains { $0.name.matchingKey == searchQuery.matchingKey }
+    /// "Add “X”" is always offered while searching, because the same name can be a new location.
+    var showsAddRow: Bool { isSearching }
+
+    /// True when "Add “X”" would add another location of a restaurant already in the journal.
+    var isAddingAnotherLocation: Bool { !restaurantsNamedLikeQuery.isEmpty }
+
+    private var restaurantsNamedLikeQuery: [RestaurantOption] {
+        searchResults.filter { $0.name.matchingKey == searchQuery.matchingKey }
     }
 
     var dishSuggestions: [String] {
@@ -123,9 +128,10 @@ final class NewVisitViewModel: ObservableObject {
 
     func select(_ option: RestaurantOption) {
         do {
-            selectedRestaurant = try store.existingRestaurant(named: option.name)
+            selectedRestaurant = try store.existingRestaurant(named: option.name, area: option.area)
             draft.restaurantName = option.name
-            draft.restaurantArea = ""
+            // Carrying the area keeps the visit on this location rather than another with the same name.
+            draft.restaurantArea = option.area
             isNewRestaurant = false
             currentStep = .details
         } catch {
@@ -133,16 +139,25 @@ final class NewVisitViewModel: ObservableObject {
         }
     }
 
+    /// The keyboard's Done key: picks the restaurant when exactly one location has that name,
+    /// leaves the choice to the list when several do, and otherwise starts a new restaurant.
+    func submitSearch() {
+        let sameName = restaurantsNamedLikeQuery
+        switch sameName.count {
+        case 0: addNewRestaurant()
+        case 1: select(sameName[0])
+        default: return
+        }
+    }
+
+    /// Always starts a new restaurant, so a chain can be logged at another location.
+    /// Saving still reuses an existing restaurant with the same name and area.
     func addNewRestaurant() {
         let name = searchQuery.trimmed
         guard !name.isEmpty else { return }
-        if let existing = searchResults.first(where: { $0.name.matchingKey == name.matchingKey })
-            ?? existingOption(named: name) {
-            select(existing)
-            return
-        }
         selectedRestaurant = nil
         draft.restaurantName = name
+        draft.restaurantArea = ""
         isNewRestaurant = true
         currentStep = .details
     }
@@ -203,15 +218,6 @@ final class NewVisitViewModel: ObservableObject {
         } catch {
             errorMessage = error.localizedDescription
             throw error
-        }
-    }
-
-    private func existingOption(named name: String) -> RestaurantOption? {
-        do {
-            return try store.existingRestaurant(named: name).map(RestaurantOption.init)
-        } catch {
-            Logger.persistence.error("Restaurant lookup failed: \(error.localizedDescription, privacy: .public)")
-            return nil
         }
     }
 }

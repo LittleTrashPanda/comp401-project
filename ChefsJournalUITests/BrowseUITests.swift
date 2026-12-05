@@ -21,22 +21,25 @@ final class BrowseUITests: XCTestCase {
     }
 
     @MainActor
-    func testGraceFindsHearthsideWithFilters() {
+    func testFiltersSheetAppliesDietaryTagImmediately() {
         let app = XCUIApplication()
         app.launchArguments = ["-uiTesting", "-seedSampleData"]
         app.launch()
 
         app.tabBars.buttons["History"].tap()
         app.buttons["Filters"].tap()
-        app.sliders.firstMatch.adjust(toNormalizedSliderPosition: 0.8)
-        app.buttons["Last visited 3+ weeks ago"].tap()
-        app.buttons["Apply"].tap()
+        // The sheet opens at half height; scroll so the lower pickers are on screen.
+        app.collectionViews.firstMatch.swipeUp()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Dietary tag'")).firstMatch.tap()
+        app.buttons["Contains gluten"].tap()
 
         let rows = app.buttons.matching(identifier: "historyRow")
         XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 5))
         XCTAssertEqual(rows.count, 1)
-        XCTAssertTrue(rows.firstMatch.label.contains("Hearthside Steakhouse"))
-        rows.firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["Hearthside Steakhouse"].waitForExistence(timeout: 5))
+        XCTAssertTrue(rows.firstMatch.label.contains("Bella Italia"))
+
+        app.buttons["Reset all filters"].tap()
+        app.buttons["Done"].tap()
+        XCTAssertGreaterThan(rows.count, 1)
     }
 }

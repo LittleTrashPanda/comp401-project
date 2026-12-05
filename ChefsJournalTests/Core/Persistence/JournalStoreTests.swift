@@ -29,8 +29,29 @@ struct JournalStoreTests {
         let journal = try TestJournal()
         try journal.store.saveNewVisit(Fixtures.visit(at: "Sakura Sushi"))
 
-        #expect(try journal.store.existingRestaurant(named: "  SAKURA sushi ") != nil)
-        #expect(try journal.store.existingRestaurant(named: "Sakura") == nil)
+        #expect(try journal.store.existingRestaurant(named: "  SAKURA sushi ", area: "") != nil)
+        #expect(try journal.store.existingRestaurant(named: "Sakura", area: "") == nil)
+    }
+
+    @Test func sameNameAtDifferentAreasCreatesSeparateRestaurants() throws {
+        let journal = try TestJournal()
+        try journal.store.saveNewVisit(Fixtures.visit(at: "Sakura Sushi", area: "Downtown"))
+        try journal.store.saveNewVisit(Fixtures.visit(at: "Sakura Sushi", area: "Uptown"))
+        try journal.store.saveNewVisit(Fixtures.visit(at: "Sakura Sushi"))
+
+        #expect(try journal.count(Restaurant.self) == 3)
+        #expect(try journal.store.existingRestaurant(named: "Sakura Sushi", area: "uptown ")?.area == "Uptown")
+        #expect(try journal.store.existingRestaurant(named: "Sakura Sushi", area: "Midtown") == nil)
+    }
+
+    @Test func sameNameAndAreaReusesRestaurant() throws {
+        let journal = try TestJournal()
+        try journal.store.saveNewVisit(Fixtures.visit(at: "Sakura Sushi", area: "Downtown"))
+        try journal.store.saveNewVisit(Fixtures.visit(at: "sakura sushi", area: " DOWNTOWN"))
+
+        let restaurants = try journal.context.fetch(FetchDescriptor<Restaurant>())
+        #expect(restaurants.count == 1)
+        #expect(restaurants.first?.visits?.count == 2)
     }
 
     @Test func restaurantsMatchingOrdersByMostRecentVisit() throws {

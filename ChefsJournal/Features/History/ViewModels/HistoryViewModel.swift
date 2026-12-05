@@ -3,28 +3,11 @@ import Foundation
 
 @MainActor
 final class HistoryViewModel: ObservableObject {
-    enum FilterKind: Hashable {
-        case minimumAverage
-        case lastVisited
-        case visitType
-        case tag
-        case diner
-        case wouldOrderAgain
-    }
-
-    struct ActiveFilterChip: Identifiable, Hashable {
-        let kind: FilterKind
-        let title: String
-
-        var id: FilterKind { kind }
-    }
-
+    /// Every control edits this directly; the view re-queries whenever it changes, so filters apply as they're set.
     @Published var filter = HistoryFilter()
-    @Published var filterDraft = HistoryFilter()
-    @Published var isEditingFilters = false
+    @Published var isShowingFilters = false
     @Published private(set) var results: [HistoryResult] = []
     @Published private(set) var availableTags: [String] = DietaryTag.allCases.map(\.rawValue)
-    @Published private(set) var dinerNames: [UUID: String] = [:]
 
     // MARK: Query
 
@@ -34,11 +17,9 @@ final class HistoryViewModel: ObservableObject {
         // A newer search or filter replaced this one while it ran; its results would be stale.
         guard !Task.isCancelled else { return }
         results = found
-        let dishes = visits.flatMap(\.dishes)
-        let usedTags = Set(dishes.flatMap(\.flags).map(\.tag))
+        let usedTags = Set(visits.flatMap(\.dishes).flatMap(\.flags).map(\.tag))
         let presets = DietaryTag.allCases.map(\.rawValue)
         availableTags = presets + usedTags.subtracting(presets).sorted()
-        dinerNames = Dictionary(dishes.compactMap(\.orderedBy).map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
     }
 
     /// Runs off the main actor so typing in search stays smooth on large journals.
@@ -46,72 +27,55 @@ final class HistoryViewModel: ObservableObject {
         HistoryQueryEngine.results(restaurants: RestaurantSnapshot.grouping(visits), filter: filter, now: now)
     }
 
-    // MARK: Filter sheet
+    // MARK: Filters
 
-    func beginEditingFilters() {
-        filterDraft = filter
-        isEditingFilters = true
+    func showFilters() {
+        isShowingFilters = true
     }
 
-    func applyFilterDraft() {
-        var applied = filterDraft
-        applied.searchText = filter.searchText
-        applied.segment = filter.segment
-        filter = applied
-        isEditingFilters = false
+    /// True when any filter or the sort differs from its default. Search and the segment aren't filters.
+    var hasActiveFilters: Bool {
+        filter != unfiltered
     }
 
-    func resetFilterDraft() {
-        filterDraft = HistoryFilter(segment: filter.segment, searchText: filter.searchText)
+    func resetFilters() {
+        filter = unfiltered
     }
 
-    // MARK: Chips
-
-    var activeFilterChips: [ActiveFilterChip] {
-        var chips: [ActiveFilterChip] = []
-        if let minimum = filter.minimumAverage {
-            chips.append(.init(kind: .minimumAverage, title: String(localized: "\(minimum)+ average")))
-        }
-        if let lastVisited = filter.lastVisitedOlderThan {
-            chips.append(.init(kind: .lastVisited, title: Self.title(for: lastVisited).string(in: .autoupdatingCurrent)))
-        }
-        if let visitType = filter.visitType {
-            chips.append(.init(kind: .visitType, title: String(localized: visitType.title)))
-        }
-        if let tag = filter.tag {
-            chips.append(.init(kind: .tag, title: DietaryTag.title(for: tag)))
-        }
-        if let dinerID = filter.dinerID {
-            chips.append(.init(kind: .diner, title: dinerNames[dinerID] ?? String(localized: "Diner")))
-        }
-        if filter.wouldOrderAgainOnly {
-            chips.append(.init(kind: .wouldOrderAgain, title: String(localized: "Would order again")))
-        }
-        return chips
-    }
-
-    func remove(_ kind: FilterKind) {
-        switch kind {
-        case .minimumAverage: filter.minimumAverage = nil
-        case .lastVisited: filter.lastVisitedOlderThan = nil
-        case .visitType: filter.visitType = nil
-        case .tag: filter.tag = nil
-        case .diner: filter.dinerID = nil
-        case .wouldOrderAgain: filter.wouldOrderAgainOnly = false
-        }
+    private var unfiltered: HistoryFilter {
+        HistoryFilter(segment: filter.segment, searchText: filter.searchText)
     }
 
     // MARK: Display strings
 
-    var sortLabel: LocalizedStringResource { Self.title(for: filter.sort) }
+    /// The results header: names the average on each row when sorting by it, otherwise the sort.
+    var sortLabel: LocalizedStringResource {
+        filter.sort == .score ? averageLabel : Self.title(for: filter.sort)
+    }
+
+    private var averageLabel: LocalizedStringResource {
+        switch filter.segment {
+        case .restaurants: "Average Experience"
+        case .dishes: filter.dishScore == .taste ? "Average Taste" : "Average Value"
+        }
+    }
+
+    /// The line under a restaurant's name: its area or address, or nil when none was given.
+    /// Dish rows name their restaurant in the subtitle instead.
+    func location(for result: HistoryResult) -> String? {
+        guard result.kind == .restaurant, !result.restaurantArea.isEmpty else { return nil }
+        return result.restaurantArea
+    }
 
     func subtitle(for result: HistoryResult, now: Date = .now) -> String {
         let lastText = String(localized: result.lastVisited.lastVisitedDescription(relativeTo: now))
         switch result.kind {
         case .restaurant:
             return String(localized: "\(result.visitCount) visits · Last visited \(lastText)")
-        case .dish:
+        case .dish where result.restaurantArea.isEmpty:
             return String(localized: "\(result.restaurantName) · Ordered \(result.visitCount) times · \(lastText)")
+        case .dish:
+            return String(localized: "\(result.restaurantName), \(result.restaurantArea) · Ordered \(result.visitCount) times · \(lastText)")
         }
     }
 
@@ -119,15 +83,12 @@ final class HistoryViewModel: ObservableObject {
         ScoreFormatting.average(result.average)
     }
 
-    func trend(for result: HistoryResult) -> Trend? {
-        TrendCalculator.trend(for: result.scoresOldestFirst)
-    }
-
-    static func title(for lastVisited: HistoryFilter.LastVisited) -> LocalizedStringResource {
+    static func title(for lastVisited: HistoryFilter.LastVisited?) -> LocalizedStringResource {
         switch lastVisited {
-        case .oneWeek: "Last visited 1+ week ago"
-        case .threeWeeks: "Last visited 3+ weeks ago"
-        case .threeMonths: "Last visited 3+ months ago"
+        case nil: "Any time"
+        case .oneWeek: "1+ week ago"
+        case .threeWeeks: "3+ weeks ago"
+        case .threeMonths: "3+ months ago"
         }
     }
 
@@ -139,9 +100,8 @@ final class HistoryViewModel: ObservableObject {
         }
     }
 
-    static func title(for scoreType: HistoryFilter.ScoreType) -> LocalizedStringResource {
-        switch scoreType {
-        case .experience: "Experience"
+    static func title(for dishScore: HistoryFilter.DishScore) -> LocalizedStringResource {
+        switch dishScore {
         case .taste: "Taste"
         case .value: "Value"
         }

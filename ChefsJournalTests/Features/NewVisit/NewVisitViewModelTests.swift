@@ -24,16 +24,42 @@ struct NewVisitViewModelTests {
         #expect(viewModel.currentStep == .details)
     }
 
-    @Test func addingExactExistingNameSelectsExistingRestaurant() {
+    @Test func submittingExactExistingNameSelectsThatLocation() {
         let store = MockJournalStore()
         store.restaurantsToReturn = [Restaurant(name: "Sakura Sushi", area: "Downtown")]
         let viewModel = makeViewModel(store: store)
         viewModel.searchQuery = "sakura sushi"
-        viewModel.addNewRestaurant()
+        viewModel.submitSearch()
 
         #expect(viewModel.draft.restaurantName == "Sakura Sushi")
+        #expect(viewModel.draft.restaurantArea == "Downtown")
         #expect(!viewModel.isNewRestaurant)
-        #expect(viewModel.showsAddRow == false)
+        #expect(viewModel.currentStep == .details)
+    }
+
+    @Test func submittingNameWithSeveralLocationsWaitsForAChoice() {
+        let store = MockJournalStore()
+        store.restaurantsToReturn = [Restaurant(name: "Sakura Sushi", area: "Downtown"),
+                                     Restaurant(name: "Sakura Sushi", area: "Uptown")]
+        let viewModel = makeViewModel(store: store)
+        viewModel.searchQuery = "Sakura Sushi"
+        viewModel.submitSearch()
+
+        #expect(viewModel.currentStep == .restaurant)
+    }
+
+    @Test func addRowStartsAnotherLocationOfExistingName() {
+        let store = MockJournalStore()
+        store.restaurantsToReturn = [Restaurant(name: "Sakura Sushi", area: "Downtown")]
+        let viewModel = makeViewModel(store: store)
+        viewModel.searchQuery = "Sakura Sushi"
+
+        #expect(viewModel.showsAddRow)
+        #expect(viewModel.isAddingAnotherLocation)
+        viewModel.addNewRestaurant()
+        #expect(viewModel.isNewRestaurant)
+        #expect(viewModel.draft.restaurantArea.isEmpty)
+        #expect(viewModel.currentStep == .details)
     }
 
     @Test func cannotAdvanceFromDetailsWithUnsetExperience() {

@@ -7,8 +7,8 @@ struct HistoryFilter: Sendable, Hashable {
         case dishes
     }
 
-    enum ScoreType: String, Sendable, CaseIterable {
-        case experience
+    /// Which dish score the Dishes list averages. Restaurants always average experience.
+    enum DishScore: String, Sendable, CaseIterable {
         case taste
         case value
     }
@@ -35,8 +35,7 @@ struct HistoryFilter: Sendable, Hashable {
 
     var segment = Segment.restaurants
     var searchText = ""
-    var minimumAverage: Int?
-    var scoreType = ScoreType.experience
+    var dishScore = DishScore.taste
     var lastVisitedOlderThan: LastVisited?
     var visitType: VisitType?
     var tag: String?
@@ -45,7 +44,7 @@ struct HistoryFilter: Sendable, Hashable {
     var sort = Sort.score
 }
 
-/// One ranked row in History: a restaurant, or a dish at one restaurant.
+/// One ranked row in History: a restaurant location, or a dish at one restaurant location.
 struct HistoryResult: Identifiable, Sendable, Hashable {
     enum Kind: Sendable, Hashable {
         case restaurant
@@ -57,9 +56,9 @@ struct HistoryResult: Identifiable, Sendable, Hashable {
     let name: String
     let restaurantID: UUID
     let restaurantName: String
+    /// The restaurant's optional area or address; empty when none was given.
+    let restaurantArea: String
     let visitCount: Int
     let lastVisited: Date
     let average: Double
-    /// Scores oldest first, for the trend badge.
-    let scoresOldestFirst: [Int]
 }
