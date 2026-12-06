@@ -23,9 +23,11 @@ enum ExportError: LocalizedError {
 /// Writes the journal as CSV (one row per dish entry) or a PDF (one section per restaurant).
 struct JournalExporter {
     private static let columns: [LocalizedStringResource] = [
-        "Restaurant", "Area", "Date", "Visit type", "Experience", "Dish", "Taste", "Value",
+        "Restaurant", "Area", "Date", "Visit type", "Experience", "Dish", "Taste", "Price", "Quantity",
         "Would order again", "Ordered by", "Tags", "Problem for", "Visit note", "Dish note",
     ]
+    /// Dish, Taste, Price, Quantity, Would order again, Ordered by, Tags and Problem for.
+    private static let dishColumnCount = 8
     private static let lineEnding = "\r\n"
     private static let listSeparator = "; "
 
@@ -45,11 +47,11 @@ struct JournalExporter {
         let visitFields = [visit.restaurantName, visit.restaurantArea, isoDate(visit.date),
                            visit.visitType.title.string(in: locale), String(visit.experienceScore)]
         guard !visit.dishes.isEmpty else {
-            return [visitFields + Array(repeating: "", count: 7) + [visit.note, ""]]
+            return [visitFields + Array(repeating: "", count: Self.dishColumnCount) + [visit.note, ""]]
         }
         return visit.dishes.map { dish in
             visitFields + [
-                dish.name, String(dish.tasteScore), String(dish.valueScore),
+                dish.name, String(dish.tasteScore), String(dish.priceScore), String(dish.quantityScore),
                 (dish.wouldOrderAgain ? String(localized: "Yes") : String(localized: "No")),
                 dish.orderedBy?.name ?? "",
                 dish.flags.map { DietaryTag.title(for: $0.tag, locale: locale) }.joined(separator: Self.listSeparator),

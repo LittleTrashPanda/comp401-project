@@ -1,28 +1,36 @@
 import SwiftUI
 
-/// The signature cobalt Taste | Value block.
-struct ScorePairView: View {
+/// The signature cobalt Taste | Price | Quantity block.
+struct DishScoresView: View {
     enum Size {
         case regular
         case large
     }
 
     let taste: Int
-    let value: Int
+    let price: Int
+    let quantity: Int
     var size: Size = .regular
 
     var body: some View {
         HStack(spacing: 0) {
             column(title: "Taste", score: taste)
-            Rectangle()
-                .fill(.journalPaper.opacity(Sizing.disabledOpacity))
-                .frame(width: Sizing.hairline)
-            column(title: "Value", score: value)
+            divider
+            column(title: "Price", score: price)
+            divider
+            // "Qty" keeps three columns narrow enough to sit beside a dish name; VoiceOver reads the full word.
+            column(title: size == .large ? "Quantity" : "Qty", score: quantity)
         }
         .fixedSize(horizontal: false, vertical: true)
         .background(.journalCobalt, in: .rect(cornerRadius: Radius.small))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Taste \(taste) out of 10, value \(value) out of 10"))
+        .accessibilityLabel(Text("Taste \(taste) out of 10, price \(price) out of 10, quantity \(quantity) out of 10"))
+    }
+
+    private var divider: some View {
+        Rectangle()
+            .fill(.journalPaper.opacity(Sizing.disabledOpacity))
+            .frame(width: Sizing.hairline)
     }
 
     private func column(title: LocalizedStringKey, score: Int) -> some View {
@@ -31,20 +39,22 @@ struct ScorePairView: View {
                 .font(.caption2.weight(.semibold))
                 .textCase(.uppercase)
                 .tracking(Typography.eyebrowTracking)
+                .lineLimit(1)
+                .minimumScaleFactor(Typography.minimumScaleFactor)
             Text(score, format: .number)
                 .font(size == .large ? .journalLargeScore : .journalScore)
         }
         .foregroundStyle(.white)
         .padding(.vertical, size == .large ? Spacing.s : Spacing.xs)
-        .padding(.horizontal, size == .large ? Spacing.m : Spacing.s)
+        .padding(.horizontal, size == .large ? Spacing.m : Spacing.xs)
         .frame(maxWidth: size == .large ? .infinity : nil)
     }
 }
 
 #Preview("Regular and large") {
     VStack(spacing: Spacing.m) {
-        ScorePairView(taste: 7, value: 9)
-        ScorePairView(taste: 10, value: 6, size: .large)
+        DishScoresView(taste: 7, price: 9, quantity: 6)
+        DishScoresView(taste: 10, price: 6, quantity: 8, size: .large)
     }
     .padding()
     .background(.journalPaper)
@@ -52,8 +62,8 @@ struct ScorePairView: View {
 
 #Preview("Accessibility size") {
     VStack(spacing: Spacing.m) {
-        ScorePairView(taste: 7, value: 9)
-        ScorePairView(taste: 10, value: 6, size: .large)
+        DishScoresView(taste: 7, price: 9, quantity: 6)
+        DishScoresView(taste: 10, price: 6, quantity: 8, size: .large)
     }
     .padding()
     .environment(\.dynamicTypeSize, .accessibility3)

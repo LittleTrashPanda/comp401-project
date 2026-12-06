@@ -74,6 +74,7 @@ enum AppLaunch {
         let inMemory = arguments.contains(uiTestingArgument)
         do {
             let container = try makeContainer(inMemory, cloudKit && !inMemory)
+            fillMissingQuantityScores(in: container)
             seedIfRequested(container, arguments: arguments)
             return Result(container: container, didFailToOpenStore: false)
         } catch {
@@ -82,7 +83,19 @@ enum AppLaunch {
         }
     }
 
-    private static func makeFallbackContainer() -> ModelContainer {
+    /// A failure here only leaves older dishes without a quantity score, so the journal still opens.
+    private static func fillMissingQuantityScores(in container: ModelContainer) {
+        do {
+            let filledCount = try ScoreSplitMigration.fillMissingQuantityScores(in: container.mainContext)
+            if filledCount > 0 {
+                Logger.persistence.info("Filled in quantity scores for \(filledCount, privacy: .public) older dishes")
+            }
+        } catch {
+            Logger.persistence.error("Filling in quantity scores failed: \(error.localizedDescription, privacy: .public)")
+        }
+    }
+
+        private static func makeFallbackContainer() -> ModelContainer {
         do {
             return try ModelContainerFactory.make(inMemory: true)
         } catch {

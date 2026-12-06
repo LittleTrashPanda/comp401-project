@@ -37,9 +37,10 @@ struct HistoryViewModelTests {
 
     @Test(arguments: [
         (HistoryFilter.Segment.restaurants, HistoryFilter.DishScore.taste, "Average Experience"),
-        (.restaurants, .value, "Average Experience"),
+        (.restaurants, .price, "Average Experience"),
         (.dishes, .taste, "Average Taste"),
-        (.dishes, .value, "Average Value"),
+        (.dishes, .price, "Average Price"),
+        (.dishes, .quantity, "Average Quantity"),
     ])
     func headerNamesTheAverageShown(segment: HistoryFilter.Segment, dishScore: HistoryFilter.DishScore, expected: String) {
         let viewModel = HistoryViewModel()
@@ -70,7 +71,7 @@ struct HistoryViewModelTests {
         let viewModel = HistoryViewModel()
         viewModel.filter.searchText = "sushi"
         viewModel.filter.segment = .dishes
-        viewModel.filter.dishScore = .value
+        viewModel.filter.dishScore = .quantity
         viewModel.filter.sort = .visits
         viewModel.filter.lastVisitedOlderThan = .oneWeek
         viewModel.filter.tag = DietaryTag.containsGluten.rawValue

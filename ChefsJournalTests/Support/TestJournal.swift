@@ -21,8 +21,9 @@ struct TestJournal {
 }
 
 enum Fixtures {
-    static func dish(_ name: String = "California Roll", taste: Int = 7, value: Int = 9, again: Bool = true) -> DishDraft {
-        DishDraft(name: name, tasteScore: taste, valueScore: value, wouldOrderAgain: again)
+    static func dish(_ name: String = "California Roll", taste: Int = 7, price: Int = 9, quantity: Int = 6,
+                     again: Bool = true) -> DishDraft {
+        DishDraft(name: name, tasteScore: taste, priceScore: price, quantityScore: quantity, wouldOrderAgain: again)
     }
 
     static func visit(

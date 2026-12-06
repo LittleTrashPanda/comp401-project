@@ -23,7 +23,7 @@ struct RestaurantStatsCalculatorTests {
     }
 
     @Test func sakuraSummaryHasOneVisitAndBestDish() {
-        let roll = DishSnapshot(name: "California Roll", tasteScore: 7, valueScore: 9, wouldOrderAgain: true)
+        let roll = DishSnapshot(name: "California Roll", tasteScore: 7, priceScore: 9, quantityScore: 9, wouldOrderAgain: true)
         let summary = RestaurantStatsCalculator.summary(for: [visit(daysAgo: 0, experience: 5, dishes: [roll])])
 
         #expect(summary.visitCount == 1)
@@ -39,18 +39,44 @@ struct RestaurantStatsCalculatorTests {
         #expect(summary.bestDishes.isEmpty)
     }
 
-    @Test func bestDishesUseLatestInstanceAndRankTasteThenValueThenRecency() {
+    @Test func bestDishesUseLatestInstanceAndRankTasteThenPriceThenRecency() {
         let older = now.addingTimeInterval(-86_400 * 30)
         let newer = now
         let dishes = [
-            DishSnapshot(name: "Calzone", tasteScore: 10, valueScore: 10, date: older),
-            DishSnapshot(name: "calzone ", tasteScore: 5, valueScore: 5, date: newer),
-            DishSnapshot(name: "Tiramisu", tasteScore: 9, valueScore: 8, date: older),
-            DishSnapshot(name: "Carbonara", tasteScore: 9, valueScore: 7, date: newer),
-            DishSnapshot(name: "Lasagne", tasteScore: 9, valueScore: 8, date: newer),
+            DishSnapshot(name: "Calzone", tasteScore: 10, priceScore: 10, quantityScore: 10, date: older),
+            DishSnapshot(name: "calzone ", tasteScore: 5, priceScore: 5, quantityScore: 5, date: newer),
+            DishSnapshot(name: "Tiramisu", tasteScore: 9, priceScore: 8, quantityScore: 8, date: older),
+            DishSnapshot(name: "Carbonara", tasteScore: 9, priceScore: 7, quantityScore: 7, date: newer),
+            DishSnapshot(name: "Lasagne", tasteScore: 9, priceScore: 8, quantityScore: 8, date: newer),
         ]
         let summary = RestaurantStatsCalculator.summary(for: [VisitSnapshot(date: newer, experienceScore: 8, dishes: dishes)])
 
         #expect(summary.bestDishes.map(\.name) == ["Lasagne", "Tiramisu", "Carbonara", "calzone "])
+    }
+
+    @Test func quantityBreaksATasteAndPriceTie() {
+        let dishes = [
+            DishSnapshot(name: "Small Plate", tasteScore: 8, priceScore: 7, quantityScore: 4),
+            DishSnapshot(name: "Big Plate", tasteScore: 8, priceScore: 7, quantityScore: 9),
+        ]
+        let summary = RestaurantStatsCalculator.summary(for: [VisitSnapshot(experienceScore: 8, dishes: dishes)])
+
+        #expect(summary.bestDishes.map(\.name) == ["Big Plate", "Small Plate"])
+    }
+
+    @Test func dishAverageScoreAveragesTastePriceAndQuantity() {
+        #expect(DishSnapshot(tasteScore: 9, priceScore: 6, quantityScore: 6).averageScore == 7.0)
+    }
+
+    @Test func dishAverageAveragesEachDishsOwnAverage() throws {
+        let dishes = [
+            DishSnapshot(tasteScore: 9, priceScore: 6, quantityScore: 6),   // 7.0
+            DishSnapshot(tasteScore: 10, priceScore: 8, quantityScore: 9),  // 9.0
+        ]
+        #expect(try #require(RestaurantStatsCalculator.dishAverage(of: dishes)) == 8.0)
+    }
+
+    @Test func dishAverageIsNilWithoutDishes() {
+        #expect(RestaurantStatsCalculator.dishAverage(of: []) == nil)
     }
 }

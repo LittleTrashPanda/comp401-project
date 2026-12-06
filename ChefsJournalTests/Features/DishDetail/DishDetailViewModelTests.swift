@@ -14,15 +14,15 @@ struct DishDetailViewModelTests {
         let older = now.addingTimeInterval(-86_400 * 30)
         return [
             VisitSnapshot(date: older, restaurantID: butlerID, restaurantName: "Chipotle", restaurantArea: "Butler",
-                          dishes: [DishSnapshot(name: "Burrito", tasteScore: 7, valueScore: 9, note: "Extra salsa",
+                          dishes: [DishSnapshot(name: "Burrito", tasteScore: 7, priceScore: 9, quantityScore: 4, note: "Extra salsa",
                                                 date: older, restaurantID: butlerID, restaurantName: "Chipotle",
                                                 restaurantArea: "Butler")]),
             VisitSnapshot(date: now, restaurantID: washingtonID, restaurantName: "Chipotle", restaurantArea: "Washington",
-                          dishes: [DishSnapshot(name: "burrito", tasteScore: 8, valueScore: 6, wouldOrderAgain: true,
+                          dishes: [DishSnapshot(name: "burrito", tasteScore: 8, priceScore: 6, quantityScore: 7, wouldOrderAgain: true,
                                                 hasPhoto: true, date: now, restaurantID: washingtonID,
                                                 restaurantName: "Chipotle", restaurantArea: "Washington")]),
             VisitSnapshot(date: now, restaurantID: UUID(), restaurantName: "Qdoba",
-                          dishes: [DishSnapshot(name: "Burrito", tasteScore: 1, valueScore: 1, date: now,
+                          dishes: [DishSnapshot(name: "Burrito", tasteScore: 1, priceScore: 1, quantityScore: 1, date: now,
                                                 restaurantName: "Qdoba")]),
         ]
     }
@@ -37,7 +37,8 @@ struct DishDetailViewModelTests {
 
         #expect(display.entries.count == 2)
         #expect(display.averageTasteText == "7.5")
-        #expect(display.averageValueText == "7.5")
+        #expect(display.averagePriceText == "7.5")
+        #expect(display.averageQuantityText == "5.5")
         #expect(display.restaurantName == "Chipotle")
     }
 

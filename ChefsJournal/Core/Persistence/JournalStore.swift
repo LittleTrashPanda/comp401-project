@@ -170,7 +170,8 @@ final class JournalStore: JournalStoreProtocol {
 
     @discardableResult
     private func insertDish(from draft: DishDraft, position: Int, into visit: Visit) throws -> DishEntry {
-        let dish = DishEntry(name: draft.name.trimmed, tasteScore: draft.tasteScore, valueScore: draft.valueScore,
+        let dish = DishEntry(name: draft.name.trimmed, tasteScore: draft.tasteScore, priceScore: draft.priceScore,
+                              quantityScore: draft.quantityScore,
                              wouldOrderAgain: draft.wouldOrderAgain, note: draft.note.trimmed, position: position)
         modelContext.insert(dish)
         dish.photoData = draft.photoData
@@ -182,7 +183,8 @@ final class JournalStore: JournalStoreProtocol {
     private func apply(_ draft: DishDraft, to dish: DishEntry) throws {
         dish.name = draft.name.trimmed
         dish.tasteScore = draft.tasteScore
-        dish.valueScore = draft.valueScore
+        dish.priceScore = draft.priceScore
+        dish.quantityScore = draft.quantityScore
         dish.wouldOrderAgain = draft.wouldOrderAgain
         dish.note = draft.note.trimmed
         dish.photoData = draft.photoData

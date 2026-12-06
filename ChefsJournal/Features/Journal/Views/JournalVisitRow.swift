@@ -26,7 +26,7 @@ struct JournalVisitRow: View {
                     .lineLimit(2)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            ExperienceStampView(score: row.experienceScore, size: .compact, tint: .journalCobalt)
+            DishAverageStampView(averageText: row.dishAverageText)
         }
         .padding(.vertical, Spacing.s)
         .contentShape(.rect)
@@ -38,10 +38,13 @@ struct JournalVisitRow: View {
     VStack {
         JournalVisitRow(row: .init(id: UUID(), restaurantID: UUID(), restaurantName: "Sakura Sushi", initials: "SS",
                                    dateLine: "Today · Dine-in", dishSummary: "California Roll · Would order again",
-                                   experienceScore: 5), photoData: nil)
+                                   dishAverageText: "7.3"), photoData: nil)
         JournalVisitRow(row: .init(id: UUID(), restaurantID: UUID(), restaurantName: "Bella Italia", initials: "BI",
                                    dateLine: "Yesterday · Take-out", dishSummary: "Spaghetti Carbonara, Calzone",
-                                   experienceScore: 8), photoData: nil)
+                                   dishAverageText: "10.0"), photoData: nil)
+        JournalVisitRow(row: .init(id: UUID(), restaurantID: UUID(), restaurantName: "Corner Cafe", initials: "CC",
+                                   dateLine: "Mon 3 Nov · Dine-in", dishSummary: "No dishes logged",
+                                   dishAverageText: nil), photoData: nil)
     }
     .padding()
 }
@@ -50,7 +53,7 @@ struct JournalVisitRow: View {
     JournalVisitRow(row: .init(id: UUID(), restaurantID: UUID(),
                                restaurantName: String(repeating: "Hearthside Steakhouse ", count: 4),
                                initials: "HS", dateLine: "Today · Dine-in", dishSummary: "Ribeye · Would order again",
-                               experienceScore: 10), photoData: nil)
+                               dishAverageText: "8.7"), photoData: nil)
         .padding()
         .environment(\.dynamicTypeSize, .accessibility3)
 }

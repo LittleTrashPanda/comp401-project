@@ -5,7 +5,8 @@ struct DishDetailDisplay: Equatable {
     let name: String
     let restaurantName: String
     let averageTasteText: String
-    let averageValueText: String
+    let averagePriceText: String
+    let averageQuantityText: String
     let lastOrderedText: String
     /// Every time the dish was ordered, newest first.
     let entries: [DishEntryDisplay]
@@ -26,7 +27,8 @@ struct DishEntryDisplay: Identifiable, Equatable {
     let placeTitle: String
     let note: String
     let tasteScore: Int
-    let valueScore: Int
+    let priceScore: Int
+    let quantityScore: Int
     let wouldOrderAgain: Bool
     let hasPhoto: Bool
     let orderedByName: String?

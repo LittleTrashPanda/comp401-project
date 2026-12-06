@@ -86,7 +86,7 @@ private struct DishEntryDetails: View {
                         .foregroundStyle(.journalInk)
                         .accessibilityAddTraits(.isHeader)
                 }
-                ScoreTagsView(taste: entry.tasteScore, value: entry.valueScore)
+                ScoreTagsView(taste: entry.tasteScore, price: entry.priceScore, quantity: entry.quantityScore)
                 DishEntryFacts(entry: entry)
                 if !entry.note.isEmpty {
                     VStack(alignment: .leading, spacing: 0) {

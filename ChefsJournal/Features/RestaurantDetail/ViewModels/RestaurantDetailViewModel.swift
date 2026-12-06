@@ -47,7 +47,8 @@ final class RestaurantDetailViewModel: ObservableObject {
             headsUpLines: HeadsUpCalculator.items(for: allDishes).map { $0.line(locale: locale) },
             filterChips: filterChips(for: allDishes, locale: locale),
             dishes: filteredDishes.map { dish in
-                RestaurantDishRow(id: dish.id, name: dish.name, tasteScore: dish.tasteScore, valueScore: dish.valueScore,
+                RestaurantDishRow(id: dish.id, name: dish.name, tasteScore: dish.tasteScore,
+                                  priceScore: dish.priceScore, quantityScore: dish.quantityScore,
                                   wouldOrderAgain: dish.wouldOrderAgain, photoData: photos[dish.id])
             },
             visits: newestFirst.map { visit in

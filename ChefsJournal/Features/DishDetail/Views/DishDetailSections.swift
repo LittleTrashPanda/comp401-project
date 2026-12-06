@@ -166,7 +166,7 @@ private struct DishEntryRow: View {
                         .font(.system(.subheadline, design: .serif))
                         .foregroundStyle(.journalInk)
                 }
-                ScoreTagsView(taste: entry.tasteScore, value: entry.valueScore)
+                ScoreTagsView(taste: entry.tasteScore, price: entry.priceScore, quantity: entry.quantityScore)
                 OrderAgainLabel(wouldOrderAgain: entry.wouldOrderAgain)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -194,18 +194,20 @@ struct OrderAgainLabel: View {
     }
 }
 
-/// Small "Taste 8 · Value 6" capsules.
+/// Small "Taste 8 · Price 6 · Quantity 7" capsules, wrapping onto a second line when they don't fit.
 struct ScoreTagsView: View {
     let taste: Int
-    let value: Int
+    let price: Int
+    let quantity: Int
 
     var body: some View {
-        HStack(spacing: Spacing.xs) {
+        FlowLayout().callAsFunction {
             tag("Taste", score: taste)
-            tag("Value", score: value)
+            tag("Price", score: price)
+            tag("Quantity", score: quantity)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Taste \(taste), value \(value)"))
+        .accessibilityLabel(Text("Taste \(taste), price \(price), quantity \(quantity)"))
     }
 
     private func tag(_ title: LocalizedStringKey, score: Int) -> some View {
@@ -259,8 +261,12 @@ struct DishCompareSection: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             Text("Taste")
                 .frame(width: scoreColumnWidth)
-            Text("Value")
+            Text("Price")
                 .frame(width: scoreColumnWidth)
+            // Abbreviated to fit the score column; VoiceOver reads the full word.
+            Text("Qty")
+                .frame(width: scoreColumnWidth)
+                .accessibilityLabel("Quantity")
             chevronSpace
         }
         .font(.caption.weight(.semibold))
@@ -302,7 +308,9 @@ private struct CompareRowView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             CompareScoreCell(lastVisit: row.tasteScore, average: row.averageTaste)
                 .frame(width: scoreColumnWidth)
-            CompareScoreCell(lastVisit: row.valueScore, average: row.averageValue)
+            CompareScoreCell(lastVisit: row.priceScore, average: row.averagePrice)
+                .frame(width: scoreColumnWidth)
+            CompareScoreCell(lastVisit: row.quantityScore, average: row.averageQuantity)
                 .frame(width: scoreColumnWidth)
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.semibold))
@@ -314,9 +322,9 @@ private struct CompareRowView: View {
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(row.isCurrent
-            ? "\(row.restaurantName), this restaurant: last visit taste \(row.tasteScore), value \(row.valueScore)"
-            : "\(row.restaurantName): last visit taste \(row.tasteScore), value \(row.valueScore)"))
-        .accessibilityValue(Text("Average taste \(ScoreFormatting.average(row.averageTaste)), value \(ScoreFormatting.average(row.averageValue))"))
+            ? "\(row.restaurantName), this restaurant: last visit taste \(row.tasteScore), price \(row.priceScore), quantity \(row.quantityScore)"
+            : "\(row.restaurantName): last visit taste \(row.tasteScore), price \(row.priceScore), quantity \(row.quantityScore)"))
+        .accessibilityValue(Text("Average taste \(ScoreFormatting.average(row.averageTaste)), price \(ScoreFormatting.average(row.averagePrice)), quantity \(ScoreFormatting.average(row.averageQuantity))"))
     }
 }
 

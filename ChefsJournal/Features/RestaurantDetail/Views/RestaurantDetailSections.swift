@@ -115,7 +115,7 @@ private struct RestaurantDishRowView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            ScorePairView(taste: dish.tasteScore, value: dish.valueScore)
+            DishScoresView(taste: dish.tasteScore, price: dish.priceScore, quantity: dish.quantityScore)
         }
         .padding(.vertical, Spacing.s)
         .contentShape(.rect)

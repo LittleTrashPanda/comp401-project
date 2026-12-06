@@ -29,7 +29,8 @@ final class LogVisitUITests: XCTestCase {
         dishName.tap()
         dishName.typeText("California Roll")
         app.sliders["tasteSlider"].adjust(toNormalizedSliderPosition: 0.7)
-        app.sliders["valueSlider"].adjust(toNormalizedSliderPosition: 0.9)
+        app.sliders["priceSlider"].adjust(toNormalizedSliderPosition: 0.9)
+        app.sliders["quantitySlider"].adjust(toNormalizedSliderPosition: 0.6)
         app.buttons["dishDoneButton"].tap()
 
         app.buttons["primaryActionButton"].tap()

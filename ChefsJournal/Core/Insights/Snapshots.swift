@@ -5,7 +5,8 @@ struct DishSnapshot: Sendable, Hashable, Identifiable {
     var id = UUID()
     var name = ""
     var tasteScore = 0
-    var valueScore = 0
+    var priceScore = 0
+    var quantityScore = 0
     var wouldOrderAgain = false
     var note = ""
     var hasPhoto = false
@@ -19,6 +20,16 @@ struct DishSnapshot: Sendable, Hashable, Identifiable {
     var flags: [FlagSnapshot] = []
 
     var matchingKey: String { name.matchingKey }
+
+    /// The dish's taste, price and quantity scores averaged together.
+    var averageScore: Double {
+        Double(tasteScore + priceScore + quantityScore) / Double(DishScoreCategory.count)
+    }
+}
+
+/// The three things every dish is scored on.
+enum DishScoreCategory {
+    static let count = 3
 }
 
 struct DinerReference: Sendable, Hashable, Identifiable {
@@ -61,7 +72,8 @@ extension DishSnapshot {
             id: dish.id,
             name: dish.name,
             tasteScore: dish.tasteScore,
-            valueScore: dish.valueScore,
+            priceScore: dish.priceScore,
+            quantityScore: dish.quantityScore,
             wouldOrderAgain: dish.wouldOrderAgain,
             note: dish.note,
             hasPhoto: dish.photoData != nil,

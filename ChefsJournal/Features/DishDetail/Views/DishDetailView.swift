@@ -53,7 +53,8 @@ struct DishDetailView: View {
                 }
                 SummaryStripView(columns: [
                     .init(value: display.averageTasteText, caption: "Avg. taste"),
-                    .init(value: display.averageValueText, caption: "Avg. value"),
+                    .init(value: display.averagePriceText, caption: "Avg. price"),
+                    .init(value: display.averageQuantityText, caption: "Avg. quantity"),
                     .init(value: display.lastOrderedText, caption: "Last ordered"),
                 ])
                 DishEntriesSection(entries: display.entries, onSelect: viewModel.select)

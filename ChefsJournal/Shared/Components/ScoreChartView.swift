@@ -85,12 +85,12 @@ private enum ChartPreviewData {
         .padding()
 }
 
-#Preview("Twenty points, taste and value, dark") {
+#Preview("Twenty points, taste and price, dark") {
     let taste = (0..<20).map { 5 + $0 % 5 }
-    let value = (0..<20).map { 9 - $0 % 4 }
+    let price = (0..<20).map { 9 - $0 % 4 }
     ScoreChartView(series: [
         .init(name: "Taste", points: ChartPreviewData.points(taste), color: .journalCobalt),
-        .init(name: "Value", points: ChartPreviewData.points(value), color: .journalCobalt, isDashed: true),
+        .init(name: "Price", points: ChartPreviewData.points(price), color: .journalCobalt, isDashed: true),
     ])
     .padding()
     .preferredColorScheme(.dark)

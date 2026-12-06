@@ -23,7 +23,8 @@ struct RestaurantDishRow: Identifiable {
     let id: UUID
     let name: String
     let tasteScore: Int
-    let valueScore: Int
+    let priceScore: Int
+    let quantityScore: Int
     let wouldOrderAgain: Bool
     let photoData: Data?
 }

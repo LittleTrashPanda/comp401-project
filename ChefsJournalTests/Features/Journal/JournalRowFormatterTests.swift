@@ -38,4 +38,22 @@ struct JournalRowFormatterTests {
         let visit = VisitSnapshot(date: now.addingTimeInterval(-86_400), visitType: .dineIn)
         #expect(formatter.dateLine(for: visit, now: now) == "Yesterday · Dine-in")
     }
+
+    @Test func dishAverageTextAveragesEachDishsAverage() {
+        let dishes = [
+            DishSnapshot(tasteScore: 8, priceScore: 7, quantityScore: 7),   // 7.33…
+            DishSnapshot(tasteScore: 6, priceScore: 7, quantityScore: 8),   // 7.0
+        ]
+        #expect(formatter.dishAverageText(for: dishes) == "7.2")
+    }
+
+    @Test func dishAverageTextIsNilWithoutDishes() {
+        #expect(formatter.dishAverageText(for: []) == nil)
+    }
+
+    @Test func rowShowsDishAverageNotExperience() {
+        let visit = VisitSnapshot(date: now, experienceScore: 2,
+                                  dishes: [DishSnapshot(name: "Ribeye", tasteScore: 9, priceScore: 7, quantityScore: 8)])
+        #expect(formatter.row(for: visit, now: now).dishAverageText == "8.0")
+    }
 }

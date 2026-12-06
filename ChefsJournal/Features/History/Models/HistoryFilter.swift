@@ -10,7 +10,8 @@ struct HistoryFilter: Sendable, Hashable {
     /// Which dish score the Dishes list averages. Restaurants always average experience.
     enum DishScore: String, Sendable, CaseIterable {
         case taste
-        case value
+        case price
+        case quantity
     }
 
     enum LastVisited: String, Sendable, CaseIterable {

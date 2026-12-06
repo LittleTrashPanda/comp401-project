@@ -158,12 +158,14 @@ struct JournalStoreUpdateTests {
         let visit = try journal.store.saveNewVisit(Fixtures.visit())
         let dish = try #require(visit.dishes?.first)
         var draft = DishDraft(entry: dish)
-        draft.valueScore = 3
+        draft.priceScore = 3
+        draft.quantityScore = 4
         draft.note = "Smaller this time"
 
         try journal.store.updateDish(dish, with: draft)
 
-        #expect(dish.valueScore == 3)
+        #expect(dish.priceScore == 3)
+        #expect(dish.quantityScore == 4)
         #expect(dish.note == "Smaller this time")
     }
 }

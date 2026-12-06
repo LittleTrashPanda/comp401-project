@@ -66,7 +66,7 @@ struct JournalPDFPage: View {
                     .clipShape(.rect(cornerRadius: Radius.small))
             }
             VStack(alignment: .leading, spacing: Spacing.xxs) {
-                Text("\(dish.name) — taste \(dish.tasteScore), value \(dish.valueScore)")
+                Text("\(dish.name) — taste \(dish.tasteScore), price \(dish.priceScore), quantity \(dish.quantityScore)")
                     .font(.body.weight(.semibold))
                 if dish.wouldOrderAgain {
                     Text("Would order again")

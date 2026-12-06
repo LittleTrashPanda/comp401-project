@@ -5,7 +5,8 @@ struct DishDraft: Sendable, Equatable, Identifiable {
     var id = UUID()
     var name = ""
     var tasteScore = ScoreRange.unset
-    var valueScore = ScoreRange.unset
+    var priceScore = ScoreRange.unset
+    var quantityScore = ScoreRange.unset
     var wouldOrderAgain = false
     var note = ""
     var photoData: Data?
@@ -15,11 +16,13 @@ struct DishDraft: Sendable, Equatable, Identifiable {
     var isComplete: Bool {
         !name.trimmed.isEmpty
             && ScoreRange.valid.contains(tasteScore)
-            && ScoreRange.valid.contains(valueScore)
+            && ScoreRange.valid.contains(priceScore)
+            && ScoreRange.valid.contains(quantityScore)
     }
 
     var hasContent: Bool {
-        !name.trimmed.isEmpty || tasteScore != ScoreRange.unset || valueScore != ScoreRange.unset
+        !name.trimmed.isEmpty || tasteScore != ScoreRange.unset || priceScore != ScoreRange.unset
+            || quantityScore != ScoreRange.unset
             || !note.trimmed.isEmpty || photoData != nil
     }
 }

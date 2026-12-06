@@ -10,9 +10,11 @@ struct ComparisonRow: Identifiable, Sendable, Hashable {
     let entryCount: Int
     let date: Date
     let tasteScore: Int
-    let valueScore: Int
+    let priceScore: Int
+    let quantityScore: Int
     let averageTaste: Double
-    let averageValue: Double
+    let averagePrice: Double
+    let averageQuantity: Double
     let isCurrent: Bool
 
     var id: String { restaurantName.matchingKey }
@@ -32,11 +34,13 @@ enum DishComparison {
     private static func row(for instances: [DishSnapshot], currentKey: String) -> ComparisonRow? {
         guard let latest = instances.max(by: { $0.date < $1.date }),
               let averageTaste = RestaurantStatsCalculator.average(of: instances.map(\.tasteScore)),
-              let averageValue = RestaurantStatsCalculator.average(of: instances.map(\.valueScore)) else { return nil }
+              let averagePrice = RestaurantStatsCalculator.average(of: instances.map(\.priceScore)),
+              let averageQuantity = RestaurantStatsCalculator.average(of: instances.map(\.quantityScore)) else { return nil }
         return ComparisonRow(latestEntryID: latest.id, restaurantName: latest.restaurantName,
                              entryCount: instances.count, date: latest.date,
-                             tasteScore: latest.tasteScore, valueScore: latest.valueScore,
-                             averageTaste: averageTaste, averageValue: averageValue,
+                             tasteScore: latest.tasteScore, priceScore: latest.priceScore,
+                             quantityScore: latest.quantityScore, averageTaste: averageTaste,
+                             averagePrice: averagePrice, averageQuantity: averageQuantity,
                              isCurrent: latest.restaurantName.matchingKey == currentKey)
     }
 }
