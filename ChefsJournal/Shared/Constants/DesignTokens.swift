@@ -88,6 +88,14 @@ enum Sizing {
     static let sketchPencil: CGFloat = 22
 }
 
+enum MapStyle {
+    /// How much ground the location maps show around their centre, in metres.
+    static let regionSpan: Double = 800
+    /// The fixed pin drawn over the centre of the pick-a-location map.
+    static let centerPinSize: CGFloat = 44
+    static let routeLineWidth: CGFloat = 6
+}
+
 enum Timing {
     static let successToastDuration: Duration = .seconds(2.6)
     /// Pause before the Journal's burger sketch starts, so it begins once the screen has settled.

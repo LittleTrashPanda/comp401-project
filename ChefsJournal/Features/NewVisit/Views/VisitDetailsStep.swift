@@ -14,6 +14,9 @@ struct VisitDetailsStep: View {
             }
             if viewModel.isNewRestaurant {
                 JournalTextField(title: "Area or address (optional)", text: $viewModel.draft.restaurantArea)
+                RestaurantLocationButton(location: viewModel.draft.restaurantLocation) {
+                    viewModel.isPickingLocation = true
+                }
             }
             DatePicker("Date", selection: $viewModel.draft.date, in: ...Date.now, displayedComponents: .date)
                 .datePickerStyle(.compact)
@@ -26,6 +29,26 @@ struct VisitDetailsStep: View {
             ScoreSliderView(title: "Restaurant experience", score: $viewModel.draft.experienceScore,
                             tint: .journalTomato, accessibilityIdentifier: "experienceSlider")
             JournalTextField(title: "What should future you remember?", text: $viewModel.draft.note, isMultiline: true)
+        }
+    }
+}
+
+/// "Add location" before a pin is chosen; afterwards the pin's town with "Change location".
+struct RestaurantLocationButton: View {
+    let location: RestaurantLocation?
+    let action: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            if let location {
+                Label(location.displayName, systemImage: "mappin.and.ellipse")
+                    .font(.body)
+                    .foregroundStyle(.journalInk)
+            }
+            Button(location == nil ? "Add location" : "Change location",
+                   systemImage: location == nil ? "mappin.circle" : "arrow.triangle.swap", action: action)
+                .buttonStyle(OutlineButtonStyle())
+                .accessibilityIdentifier("restaurantLocationButton")
         }
     }
 }
@@ -54,4 +77,21 @@ struct JournalTextField: View {
         .background(.journalSurface, in: .rect(cornerRadius: Radius.small))
         .overlay(RoundedRectangle(cornerRadius: Radius.small).strokeBorder(.journalRule, lineWidth: Sizing.hairline))
     }
+}
+
+#Preview("New restaurant, no location") {
+    let container = PreviewData.makeContainer()
+    let viewModel = NewVisitViewModel(store: JournalStore(modelContext: container.mainContext))
+    viewModel.searchQuery = "Corner Bistro"
+    viewModel.addNewRestaurant()
+    return ScrollView { VisitDetailsStep(viewModel: viewModel).padding() }
+}
+
+#Preview("New restaurant, pinned") {
+    let container = PreviewData.makeContainer()
+    let viewModel = NewVisitViewModel(store: JournalStore(modelContext: container.mainContext))
+    viewModel.searchQuery = "Corner Bistro"
+    viewModel.addNewRestaurant()
+    viewModel.setRestaurantLocation(PreviewLocationProvider.sampleLocation)
+    return ScrollView { VisitDetailsStep(viewModel: viewModel).padding() }
 }

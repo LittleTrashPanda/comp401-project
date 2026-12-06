@@ -18,6 +18,7 @@ protocol JournalStoreProtocol: DinerStoreProtocol {
     @discardableResult func saveNewVisit(_ draft: VisitDraft) throws -> Visit
     func updateVisit(_ visit: Visit, with draft: VisitDraft) throws
     func deleteVisit(_ visit: Visit) throws
+    func updateLocation(_ location: RestaurantLocation?, for restaurant: Restaurant) throws
     func updateDish(_ dish: DishEntry, with draft: DishDraft) throws
     func deleteDish(_ dish: DishEntry) throws
     func dishNameSuggestions(for restaurant: Restaurant) -> [String]
@@ -93,6 +94,11 @@ final class JournalStore: JournalStoreProtocol {
 
     // MARK: Dishes
 
+    func updateLocation(_ location: RestaurantLocation?, for restaurant: Restaurant) throws {
+        restaurant.location = location
+        try save()
+    }
+
     func updateDish(_ dish: DishEntry, with draft: DishDraft) throws {
         guard draft.isComplete else { throw JournalStoreError.invalidDraft }
         try apply(draft, to: dish)
@@ -158,6 +164,7 @@ final class JournalStore: JournalStoreProtocol {
         }
         let restaurant = Restaurant(name: draft.restaurantName.trimmed, area: draft.restaurantArea.trimmed)
         modelContext.insert(restaurant)
+        restaurant.location = draft.restaurantLocation
         return restaurant
     }
 

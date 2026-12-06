@@ -64,3 +64,42 @@ struct RestaurantDetailTrendTests {
         #expect(display.experiencePoints.count == 1)
     }
 }
+
+@MainActor
+struct RestaurantDetailLocationTests {
+    private func visit(area: String, location: RestaurantLocation?) -> VisitSnapshot {
+        VisitSnapshot(date: .now, experienceScore: 7, restaurantName: "Sakura Sushi", restaurantArea: area,
+                      restaurantLocation: location)
+    }
+
+    @Test func areaShowsTownOfPinWhenLocationProvided() {
+        let location = RestaurantLocation(coordinate: Coordinate(latitude: 40.7, longitude: -74.0), town: "Brooklyn")
+        let display = RestaurantDetailViewModel.makeDisplay(from: [visit(area: "Downtown", location: location)], photos: [:], now: .now)
+        #expect(display.area == "Brooklyn")
+        #expect(display.location == location)
+    }
+
+    @Test func areaFallsBackWithoutLocation() {
+        let display = RestaurantDetailViewModel.makeDisplay(from: [visit(area: "Downtown", location: nil)], photos: [:], now: .now)
+        #expect(display.area == "Downtown")
+        #expect(display.location == nil)
+    }
+
+    @Test func areaFallsBackWhenTownIsUnknown() {
+        let location = RestaurantLocation(coordinate: Coordinate(latitude: 0, longitude: 0), town: "")
+        let display = RestaurantDetailViewModel.makeDisplay(from: [visit(area: "Downtown", location: location)], photos: [:], now: .now)
+        #expect(display.area == "Downtown")
+    }
+
+    @Test func savingLocationUpdatesRestaurant() throws {
+        let journal = try TestJournal()
+        let restaurant = try #require(try journal.store.saveNewVisit(Fixtures.visit()).restaurant)
+        let viewModel = RestaurantDetailViewModel(store: journal.store)
+        let location = RestaurantLocation(coordinate: Coordinate(latitude: 40.7, longitude: -74.0), town: "Brooklyn")
+
+        viewModel.saveLocation(location, for: restaurant)
+
+        #expect(restaurant.location == location)
+        #expect(viewModel.errorMessage == nil)
+    }
+}

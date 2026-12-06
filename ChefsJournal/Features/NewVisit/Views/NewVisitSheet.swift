@@ -42,6 +42,9 @@ struct NewVisitSheet: View {
                 DishEditorSheet(context: context, suggestions: viewModel.dishSuggestions, diners: viewModel.diners,
                                 onDone: viewModel.commitDish)
             }
+            .fullScreenCover(isPresented: $viewModel.isPickingLocation) {
+                LocationPickerView(mode: viewModel.locationPickerMode, onConfirm: viewModel.setRestaurantLocation)
+            }
             .task { viewModel.loadDiners() }
         }
         .interactiveDismissDisabled(viewModel.hasUnsavedContent)

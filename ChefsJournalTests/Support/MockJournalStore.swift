@@ -32,6 +32,14 @@ final class MockJournalStore: JournalStoreProtocol {
         updatedDrafts.append(draft)
     }
 
+    private(set) var updatedLocations: [RestaurantLocation?] = []
+
+    func updateLocation(_ location: RestaurantLocation?, for restaurant: Restaurant) throws {
+        if let errorToThrow { throw errorToThrow }
+        updatedLocations.append(location)
+        restaurant.location = location
+    }
+
     func deleteVisit(_ visit: Visit) throws {
         if let errorToThrow { throw errorToThrow }
         deletedVisits.append(visit)

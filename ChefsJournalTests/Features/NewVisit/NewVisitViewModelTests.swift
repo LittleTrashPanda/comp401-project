@@ -148,3 +148,38 @@ struct NewVisitViewModelTests {
         #expect(throws: JournalStoreError.saveFailed) { try viewModel.save() }
     }
 }
+
+@MainActor
+struct NewVisitLocationTests {
+    private let location = RestaurantLocation(coordinate: Coordinate(latitude: 40.7, longitude: -74.0), town: "Brooklyn")
+
+    @Test func settingLocationForNewRestaurantUpdatesDraft() {
+        let viewModel = NewVisitViewModel(store: MockJournalStore())
+        viewModel.searchQuery = "Sakura Sushi"
+        viewModel.addNewRestaurant()
+
+        viewModel.setRestaurantLocation(location)
+
+        #expect(viewModel.draft.restaurantLocation == location)
+        #expect(viewModel.locationPickerMode == .change(location))
+    }
+
+    @Test func locationPickerStartsInAddModeWithoutLocation() {
+        let viewModel = NewVisitViewModel(store: MockJournalStore())
+        #expect(viewModel.locationPickerMode == .add)
+    }
+
+    @Test func choosingExistingRestaurantClearsDraftLocation() {
+        let store = MockJournalStore()
+        store.restaurantsToReturn = [Restaurant(name: "Sakura Sushi")]
+        let viewModel = NewVisitViewModel(store: store)
+        viewModel.searchQuery = "Bella"
+        viewModel.addNewRestaurant()
+        viewModel.setRestaurantLocation(location)
+        viewModel.goBack()
+
+        viewModel.select(RestaurantOption(id: UUID(), name: "Sakura Sushi", area: "", visitCount: 1))
+
+        #expect(viewModel.draft.restaurantLocation == nil)
+    }
+}

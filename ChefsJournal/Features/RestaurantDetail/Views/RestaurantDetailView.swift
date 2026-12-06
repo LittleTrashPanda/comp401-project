@@ -18,6 +18,11 @@ struct RestaurantDetailView: View {
             LazyVStack(alignment: .leading, spacing: Spacing.section) {
                 RestaurantHeaderView(display: display)
                 HeadsUpBannerView(lines: display.headsUpLines)
+                RestaurantLocationSection(
+                    location: display.location,
+                    onDirections: { location in viewModel.showDirections(to: location) },
+                    onPick: { viewModel.beginPickingLocation(current: display.location) }
+                )
                 ExperienceHistorySection(display: display)
                 RestaurantDishesSection(restaurantName: display.name, dishes: display.dishes,
                                         chips: display.filterChips, selection: $viewModel.dishFilter)
@@ -38,6 +43,16 @@ struct RestaurantDetailView: View {
         .modifier(RestaurantDetailDialogs(viewModel: viewModel, visitForActions: $visitForActions, visitCount: visits.count))
         .sheet(item: $viewModel.editContext) { context in
             NewVisitSheet(store: viewModel.store, mode: .edit(context.visit, draft: context.draft))
+        }
+        .fullScreenCover(item: $viewModel.mapScreen) { screen in
+            switch screen {
+            case let .picker(mode):
+                LocationPickerView(mode: mode) { location in
+                    viewModel.saveLocation(location, for: visits.first?.restaurant)
+                }
+            case let .directions(location):
+                DirectionsMapView(restaurantName: display.name, destination: location)
+            }
         }
         .onChange(of: viewModel.didRemoveRestaurant) { _, removed in if removed { dismiss() } }
         .onChange(of: visits.isEmpty) { _, isEmpty in if isEmpty { dismiss() } }

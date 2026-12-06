@@ -30,6 +30,7 @@ final class NewVisitViewModel: ObservableObject {
     @Published var isConfirmingDiscard = false
     @Published var errorMessage: String?
     @Published private(set) var diners: [DinerOption] = []
+    @Published var isPickingLocation = false
 
     private let store: any JournalStoreProtocol
     private let mode: Mode
@@ -132,6 +133,8 @@ final class NewVisitViewModel: ObservableObject {
             draft.restaurantName = option.name
             // Carrying the area keeps the visit on this location rather than another with the same name.
             draft.restaurantArea = option.area
+            // An existing restaurant keeps its own pin; it's changed from Restaurant Detail.
+            draft.restaurantLocation = nil
             isNewRestaurant = false
             currentStep = .details
         } catch {
@@ -158,8 +161,21 @@ final class NewVisitViewModel: ObservableObject {
         selectedRestaurant = nil
         draft.restaurantName = name
         draft.restaurantArea = ""
+        draft.restaurantLocation = nil
         isNewRestaurant = true
         currentStep = .details
+    }
+
+    // MARK: Location (new restaurants only)
+
+    /// Adding starts at the current location; changing starts at the pin already chosen.
+    var locationPickerMode: LocationPickerMode {
+        draft.restaurantLocation.map(LocationPickerMode.change) ?? .add
+    }
+
+    func setRestaurantLocation(_ location: RestaurantLocation) {
+        draft.restaurantLocation = location
+        isPickingLocation = false
     }
 
     // MARK: Navigation

@@ -18,6 +18,7 @@ extension VisitDraft {
         self.init(
             restaurantName: visit.restaurant?.name ?? "",
             restaurantArea: visit.restaurant?.area ?? "",
+            restaurantLocation: visit.restaurant?.location,
             date: visit.date,
             visitType: visit.visitType,
             experienceScore: visit.experienceScore,

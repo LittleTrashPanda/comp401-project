@@ -4,6 +4,8 @@ import Foundation
 struct VisitDraft: Sendable, Equatable {
     var restaurantName = ""
     var restaurantArea = ""
+    /// Only used when the visit creates a new restaurant.
+    var restaurantLocation: RestaurantLocation?
     var date = Date.now
     var visitType = VisitType.dineIn
     var experienceScore = ScoreRange.unset

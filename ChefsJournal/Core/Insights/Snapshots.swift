@@ -41,6 +41,7 @@ struct VisitSnapshot: Sendable, Hashable, Identifiable {
     var restaurantID = UUID()
     var restaurantName = ""
     var restaurantArea = ""
+    var restaurantLocation: RestaurantLocation?
     var dishes: [DishSnapshot] = []
 }
 
@@ -89,6 +90,7 @@ extension VisitSnapshot {
             restaurantID: visit.restaurant?.id ?? UUID(),
             restaurantName: visit.restaurant?.name ?? "",
             restaurantArea: visit.restaurant?.area ?? "",
+            restaurantLocation: visit.restaurant?.location,
             dishes: visit.orderedDishes.map { DishSnapshot($0, visit: visit) }
         )
     }
