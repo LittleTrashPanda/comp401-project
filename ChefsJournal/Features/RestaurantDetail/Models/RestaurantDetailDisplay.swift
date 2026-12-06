@@ -2,7 +2,9 @@ import Foundation
 
 struct RestaurantDetailDisplay {
     let name: String
+    /// The town of the pinned location when there is one, otherwise the area typed in.
     let area: String
+    let location: RestaurantLocation?
     let visitCountText: String
     let averageExperienceText: String
     let lastVisitedText: String
@@ -21,7 +23,8 @@ struct RestaurantDishRow: Identifiable {
     let id: UUID
     let name: String
     let tasteScore: Int
-    let valueScore: Int
+    let priceScore: Int
+    let quantityScore: Int
     let wouldOrderAgain: Bool
     let photoData: Data?
 }

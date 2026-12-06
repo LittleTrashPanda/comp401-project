@@ -33,6 +33,11 @@ struct JournalRowFormatter {
         return String(localized: "\(day) · \(visitType)", locale: locale)
     }
 
+    /// The average of each dish's own average score, e.g. "7.3"; nil when the visit has no dishes.
+    func dishAverageText(for dishes: [DishSnapshot]) -> String? {
+        RestaurantStatsCalculator.dishAverage(of: dishes).map { ScoreFormatting.average($0, locale: locale) }
+    }
+
     func row(for visit: VisitSnapshot, now: Date) -> JournalRow {
         JournalRow(
             id: visit.id,
@@ -41,7 +46,7 @@ struct JournalRowFormatter {
             initials: initials(for: visit.restaurantName),
             dateLine: dateLine(for: visit, now: now),
             dishSummary: dishSummary(for: visit.dishes),
-            experienceScore: visit.experienceScore
+            dishAverageText: dishAverageText(for: visit.dishes)
         )
     }
 
@@ -63,5 +68,6 @@ struct JournalRow: Identifiable, Hashable {
     let initials: String
     let dateLine: String
     let dishSummary: String
-    let experienceScore: Int
+    /// The visit's dishes' average scores, averaged; nil when no dishes were logged.
+    let dishAverageText: String?
 }

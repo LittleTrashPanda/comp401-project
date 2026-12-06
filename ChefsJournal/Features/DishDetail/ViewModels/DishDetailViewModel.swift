@@ -37,12 +37,14 @@ final class DishDetailViewModel: ObservableObject {
             .sorted { $0.date > $1.date }
         guard let latest = instances.first else { return nil }
         let averageTaste = RestaurantStatsCalculator.average(of: instances.map(\.tasteScore)) ?? 0
-        let averageValue = RestaurantStatsCalculator.average(of: instances.map(\.valueScore)) ?? 0
+        let averagePrice = RestaurantStatsCalculator.average(of: instances.map(\.priceScore)) ?? 0
+        let averageQuantity = RestaurantStatsCalculator.average(of: instances.map(\.quantityScore)) ?? 0
         return DishDetailDisplay(
             name: latest.name,
             restaurantName: latest.restaurantName,
             averageTasteText: ScoreFormatting.average(averageTaste, locale: locale),
-            averageValueText: ScoreFormatting.average(averageValue, locale: locale),
+            averagePriceText: ScoreFormatting.average(averagePrice, locale: locale),
+            averageQuantityText: ScoreFormatting.average(averageQuantity, locale: locale),
             lastOrderedText: latest.date.lastVisitedDescription(relativeTo: now).string(in: locale),
             entries: instances.map(entryDisplay(for:)),
             comparison: DishComparison.rows(for: route.dishName, currentRestaurantName: latest.restaurantName,
@@ -53,7 +55,8 @@ final class DishDetailViewModel: ObservableObject {
     private static func entryDisplay(for dish: DishSnapshot) -> DishEntryDisplay {
         DishEntryDisplay(
             id: dish.id, dishName: dish.name, restaurantName: dish.restaurantName, date: dish.date, placeTitle: placeTitle(name: dish.restaurantName, area: dish.restaurantArea),
-            note: dish.note, tasteScore: dish.tasteScore, valueScore: dish.valueScore,
+            note: dish.note, tasteScore: dish.tasteScore, priceScore: dish.priceScore,
+            quantityScore: dish.quantityScore,
             wouldOrderAgain: dish.wouldOrderAgain, hasPhoto: dish.hasPhoto, orderedByName: dish.orderedBy?.name,
             tagTitles: dish.flags.map { DietaryTag.title(for: $0.tag) }
         )

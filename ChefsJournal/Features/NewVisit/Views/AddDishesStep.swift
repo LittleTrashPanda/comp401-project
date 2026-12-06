@@ -41,7 +41,7 @@ private struct AddedDishRow: View {
                 }
             }
             Spacer()
-            ScorePairView(taste: dish.tasteScore, value: dish.valueScore)
+            DishScoresView(taste: dish.tasteScore, price: dish.priceScore, quantity: dish.quantityScore)
             Button("Edit", action: onEdit)
                 .frame(minWidth: Sizing.minimumTapTarget, minHeight: Sizing.minimumTapTarget)
                 .accessibilityLabel(Text("Edit \(dish.name)"))

@@ -71,7 +71,7 @@ private struct JournalRecentVisitsSection: View {
                 Text("Recent visits")
                     .font(.headline)
                 Spacer()
-                Text("Experience rating")
+                Text("Dish average")
                     .font(.caption)
                     .foregroundStyle(.journalMuted)
             }

@@ -60,7 +60,8 @@ enum HistoryQueryEngine {
               dishMatchesAttributes(oldestFirst, latest: latest, filter: filter) else { return nil }
         let scores = switch filter.dishScore {
         case .taste: oldestFirst.map(\.tasteScore)
-        case .value: oldestFirst.map(\.valueScore)
+        case .price: oldestFirst.map(\.priceScore)
+        case .quantity: oldestFirst.map(\.quantityScore)
         }
         guard let average = RestaurantStatsCalculator.average(of: scores) else { return nil }
         let areas = Set(oldestFirst.map(\.restaurantArea))

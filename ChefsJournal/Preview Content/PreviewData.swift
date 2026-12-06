@@ -66,7 +66,8 @@ enum PreviewData {
                 experienceScore: index % ScoreRange.maximum + 1,
                 note: "Generated visit \(index)",
                 dishes: [DishDraft(name: "Dish \(index % 25)", tasteScore: (index + 3) % ScoreRange.maximum + 1,
-                                   valueScore: (index + 6) % ScoreRange.maximum + 1, wouldOrderAgain: index.isMultiple(of: 2))]
+                                   priceScore: (index + 6) % ScoreRange.maximum + 1,
+                                   quantityScore: (index + 1) % ScoreRange.maximum + 1, wouldOrderAgain: index.isMultiple(of: 2))]
             )
             try store.saveNewVisit(draft)
         }
@@ -90,14 +91,14 @@ enum PreviewData {
                 restaurantName: "Tokyo House", restaurantArea: "Uptown",
                 date: fixedDate(year: 2026, month: 10, day: 12), visitType: .dineIn, experienceScore: 7,
                 note: "Quick lunch at the counter.",
-                dishes: [DishDraft(name: "California Roll", tasteScore: 8, valueScore: 6, wouldOrderAgain: true,
+                dishes: [DishDraft(name: "California Roll", tasteScore: 8, priceScore: 6, quantityScore: 7, wouldOrderAgain: true,
                                    note: "Fresh, but small for the price.")]
             ),
             VisitDraft(
                 restaurantName: "Sakura Sushi", restaurantArea: "Downtown",
                 date: fixedDate(year: 2026, month: 11, day: 6), visitType: .dineIn, experienceScore: 5,
                 note: "Long wait and cramped seating. Get take-out next time.",
-                dishes: [DishDraft(name: "California Roll", tasteScore: 7, valueScore: 9, wouldOrderAgain: true,
+                dishes: [DishDraft(name: "California Roll", tasteScore: 7, priceScore: 9, quantityScore: 8, wouldOrderAgain: true,
                                    note: "Generous portion for the price. Compare with Tokyo House.",
                                    orderedByDinerID: diners.me,
                                    flags: [DietaryFlagDraft(tag: DietaryTag.containsShellfish.rawValue)])]
@@ -123,12 +124,12 @@ enum PreviewData {
 
     private static func bellaDishes(visitIndex: Int, diners: SampleDiners) -> [DishDraft] {
         let carbonara = DishDraft(name: "Spaghetti Carbonara", tasteScore: visitIndex.isMultiple(of: 2) ? 8 : 9,
-                                  valueScore: 7, wouldOrderAgain: true, orderedByDinerID: diners.liam)
+                                  priceScore: 7, quantityScore: 9, wouldOrderAgain: true, orderedByDinerID: diners.liam)
         guard visitIndex >= 4 else { return [carbonara] }
-        let calzone = DishDraft(name: "Calzone", tasteScore: 7, valueScore: 6, wouldOrderAgain: false,
+        let calzone = DishDraft(name: "Calzone", tasteScore: 7, priceScore: 6, quantityScore: 5, wouldOrderAgain: false,
                                 note: "Eliza felt unwell afterwards.", orderedByDinerID: diners.eliza,
                                 flags: [DietaryFlagDraft(tag: DietaryTag.containsGluten.rawValue, problemForDinerIDs: [diners.eliza])])
-        let tiramisu = DishDraft(name: "Tiramisu", tasteScore: 9, valueScore: 8, wouldOrderAgain: true,
+        let tiramisu = DishDraft(name: "Tiramisu", tasteScore: 9, priceScore: 8, quantityScore: 7, wouldOrderAgain: true,
                                  orderedByDinerID: diners.me)
         return [carbonara, calzone, tiramisu]
     }
@@ -144,7 +145,7 @@ enum PreviewData {
                 date: daysAgo(lastVisitDaysAgo + visitsAfterThis * daysBetweenVisits, from: now),
                 visitType: .dineIn, experienceScore: score,
                 note: index == scoresOldestFirst.count - 1 ? "Anniversary dinner." : "",
-                dishes: [DishDraft(name: "Ribeye", tasteScore: 9, valueScore: 7, wouldOrderAgain: true)]
+                dishes: [DishDraft(name: "Ribeye", tasteScore: 9, priceScore: 7, quantityScore: 8, wouldOrderAgain: true)]
             )
         }
     }

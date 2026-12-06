@@ -158,12 +158,14 @@ struct JournalStoreUpdateTests {
         let visit = try journal.store.saveNewVisit(Fixtures.visit())
         let dish = try #require(visit.dishes?.first)
         var draft = DishDraft(entry: dish)
-        draft.valueScore = 3
+        draft.priceScore = 3
+        draft.quantityScore = 4
         draft.note = "Smaller this time"
 
         try journal.store.updateDish(dish, with: draft)
 
-        #expect(dish.valueScore == 3)
+        #expect(dish.priceScore == 3)
+        #expect(dish.quantityScore == 4)
         #expect(dish.note == "Smaller this time")
     }
 }
@@ -206,5 +208,45 @@ struct DishEditorViewModelPhotoTests {
         let viewModel = DishEditorViewModel(draft: DishDraft(photoData: Data([1])), isEditing: true, suggestions: [])
         viewModel.removePhoto()
         #expect(viewModel.draft.photoData == nil)
+    }
+}
+
+@MainActor
+struct JournalStoreLocationTests {
+    private let location = RestaurantLocation(coordinate: Coordinate(latitude: 40.7, longitude: -74.0), town: "New York")
+
+    @Test func saveNewVisitStoresLocationForNewRestaurant() throws {
+        let journal = try TestJournal()
+        var draft = Fixtures.visit()
+        draft.restaurantLocation = location
+
+        let visit = try journal.store.saveNewVisit(draft)
+
+        #expect(visit.restaurant?.location == location)
+    }
+
+    @Test func existingRestaurantKeepsItsLocation() throws {
+        let journal = try TestJournal()
+        var first = Fixtures.visit()
+        first.restaurantLocation = location
+        try journal.store.saveNewVisit(first)
+        var second = Fixtures.visit()
+        second.restaurantLocation = RestaurantLocation(coordinate: Coordinate(latitude: 1, longitude: 1), town: "Elsewhere")
+
+        let visit = try journal.store.saveNewVisit(second)
+
+        #expect(visit.restaurant?.location == location)
+    }
+
+    @Test func updateLocationSetsAndClearsIt() throws {
+        let journal = try TestJournal()
+        let restaurant = try #require(try journal.store.saveNewVisit(Fixtures.visit()).restaurant)
+        #expect(restaurant.location == nil)
+
+        try journal.store.updateLocation(location, for: restaurant)
+        #expect(restaurant.location == location)
+
+        try journal.store.updateLocation(nil, for: restaurant)
+        #expect(restaurant.location == nil)
     }
 }

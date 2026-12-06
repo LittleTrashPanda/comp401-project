@@ -7,6 +7,11 @@ final class Restaurant {
     var name: String = ""
     var area: String = ""
     var createdAt: Date = Date.now
+    /// The user-pinned location, if any. Both are set together.
+    var latitude: Double?
+    var longitude: Double?
+    /// The town the pin is in, from reverse geocoding.
+    var town: String = ""
 
     @Relationship(deleteRule: .cascade, inverse: \Visit.restaurant)
     var visits: [Visit]? = []
@@ -15,6 +20,18 @@ final class Restaurant {
         self.name = name
         self.area = area
         self.createdAt = createdAt
+    }
+
+    var location: RestaurantLocation? {
+        get {
+            guard let latitude, let longitude else { return nil }
+            return RestaurantLocation(coordinate: Coordinate(latitude: latitude, longitude: longitude), town: town)
+        }
+        set {
+            latitude = newValue?.coordinate.latitude
+            longitude = newValue?.coordinate.longitude
+            town = newValue?.town ?? ""
+        }
     }
 
     var lastVisitDate: Date? {

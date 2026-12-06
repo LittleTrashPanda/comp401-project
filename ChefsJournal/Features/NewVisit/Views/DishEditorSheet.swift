@@ -76,11 +76,13 @@ struct DishEditorSheet: View {
     private var scoresSection: some View {
         Section {
             ScoreSliderView(title: "Taste", score: $viewModel.draft.tasteScore, accessibilityIdentifier: "tasteSlider")
-            ScoreSliderView(title: "Value", score: $viewModel.draft.valueScore, accessibilityIdentifier: "valueSlider")
+            ScoreSliderView(title: "Price", score: $viewModel.draft.priceScore, accessibilityIdentifier: "priceSlider")
+            ScoreSliderView(title: "Quantity", score: $viewModel.draft.quantityScore,
+                            accessibilityIdentifier: "quantitySlider")
         } header: {
             Text("Dish scores")
         } footer: {
-            Text("Taste and value stay separate.")
+            Text("Taste, price and quantity stay separate.")
         }
         .listRowBackground(Color.journalCobaltSoft)
     }
@@ -114,7 +116,7 @@ struct DishEditorSheet: View {
 }
 
 #Preview("Edit dish, accessibility size") {
-    DishEditorSheet(context: DishEditorContext(index: 0, draft: DishDraft(name: "California Roll", tasteScore: 7, valueScore: 9)),
+    DishEditorSheet(context: DishEditorContext(index: 0, draft: DishDraft(name: "California Roll", tasteScore: 7, priceScore: 9, quantityScore: 6)),
                     suggestions: [], diners: [], onDone: { _ in })
         .environment(\.dynamicTypeSize, .accessibility3)
 }

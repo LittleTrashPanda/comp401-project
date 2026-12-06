@@ -9,6 +9,7 @@ final class RestaurantDetailViewModel: ObservableObject {
     @Published var errorMessage: String?
     @Published private(set) var didRemoveRestaurant = false
     @Published var dishFilter = RestaurantDishFilter.all
+    @Published var mapScreen: RestaurantMapScreen?
 
     let store: any JournalStoreProtocol
 
@@ -31,9 +32,12 @@ final class RestaurantDetailViewModel: ObservableObject {
         let allDishes = visits.flatMap(\.dishes)
         let filteredDishes = RestaurantStatsCalculator.rankedLatestDishes(filter.apply(to: allDishes))
         let oldestFirst = newestFirst.reversed()
+        let location = newestFirst.first?.restaurantLocation
+        let town = location?.town ?? ""
         return RestaurantDetailDisplay(
             name: newestFirst.first?.restaurantName ?? "",
-            area: newestFirst.first?.restaurantArea ?? "",
+            area: town.isEmpty ? (newestFirst.first?.restaurantArea ?? "") : town,
+            location: location,
             visitCountText: summary.visitCount.formatted(.number.locale(locale)),
             averageExperienceText: summary.averageExperience.map { ScoreFormatting.average($0, locale: locale) } ?? "—",
             lastVisitedText: summary.lastVisited.map { $0.lastVisitedDescription(relativeTo: now).string(in: locale) } ?? "—",
@@ -43,7 +47,8 @@ final class RestaurantDetailViewModel: ObservableObject {
             headsUpLines: HeadsUpCalculator.items(for: allDishes).map { $0.line(locale: locale) },
             filterChips: filterChips(for: allDishes, locale: locale),
             dishes: filteredDishes.map { dish in
-                RestaurantDishRow(id: dish.id, name: dish.name, tasteScore: dish.tasteScore, valueScore: dish.valueScore,
+                RestaurantDishRow(id: dish.id, name: dish.name, tasteScore: dish.tasteScore,
+                                  priceScore: dish.priceScore, quantityScore: dish.quantityScore,
                                   wouldOrderAgain: dish.wouldOrderAgain, photoData: photos[dish.id])
             },
             visits: newestFirst.map { visit in
@@ -66,6 +71,28 @@ final class RestaurantDetailViewModel: ObservableObject {
     }
 
     // MARK: Actions
+
+    // MARK: Location
+
+    /// Adding starts at the current location; changing starts at the existing pin.
+    func beginPickingLocation(current location: RestaurantLocation?) {
+        mapScreen = .picker(location.map(LocationPickerMode.change) ?? .add)
+    }
+
+    func showDirections(to location: RestaurantLocation) {
+        mapScreen = .directions(location)
+    }
+
+    func saveLocation(_ location: RestaurantLocation, for restaurant: Restaurant?) {
+        mapScreen = nil
+        guard let restaurant else { return }
+        do {
+            try store.updateLocation(location, for: restaurant)
+        } catch {
+            Logger.persistence.error("Saving a location failed: \(error.localizedDescription, privacy: .public)")
+            errorMessage = error.localizedDescription
+        }
+    }
 
     func beginEditing(_ visit: Visit) {
         editContext = VisitEditContext(visit: visit, draft: VisitDraft(visit: visit))

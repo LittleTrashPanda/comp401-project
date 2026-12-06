@@ -18,6 +18,7 @@ protocol JournalStoreProtocol: DinerStoreProtocol {
     @discardableResult func saveNewVisit(_ draft: VisitDraft) throws -> Visit
     func updateVisit(_ visit: Visit, with draft: VisitDraft) throws
     func deleteVisit(_ visit: Visit) throws
+    func updateLocation(_ location: RestaurantLocation?, for restaurant: Restaurant) throws
     func updateDish(_ dish: DishEntry, with draft: DishDraft) throws
     func deleteDish(_ dish: DishEntry) throws
     func dishNameSuggestions(for restaurant: Restaurant) -> [String]
@@ -93,6 +94,11 @@ final class JournalStore: JournalStoreProtocol {
 
     // MARK: Dishes
 
+    func updateLocation(_ location: RestaurantLocation?, for restaurant: Restaurant) throws {
+        restaurant.location = location
+        try save()
+    }
+
     func updateDish(_ dish: DishEntry, with draft: DishDraft) throws {
         guard draft.isComplete else { throw JournalStoreError.invalidDraft }
         try apply(draft, to: dish)
@@ -158,12 +164,14 @@ final class JournalStore: JournalStoreProtocol {
         }
         let restaurant = Restaurant(name: draft.restaurantName.trimmed, area: draft.restaurantArea.trimmed)
         modelContext.insert(restaurant)
+        restaurant.location = draft.restaurantLocation
         return restaurant
     }
 
     @discardableResult
     private func insertDish(from draft: DishDraft, position: Int, into visit: Visit) throws -> DishEntry {
-        let dish = DishEntry(name: draft.name.trimmed, tasteScore: draft.tasteScore, valueScore: draft.valueScore,
+        let dish = DishEntry(name: draft.name.trimmed, tasteScore: draft.tasteScore, priceScore: draft.priceScore,
+                              quantityScore: draft.quantityScore,
                              wouldOrderAgain: draft.wouldOrderAgain, note: draft.note.trimmed, position: position)
         modelContext.insert(dish)
         dish.photoData = draft.photoData
@@ -175,7 +183,8 @@ final class JournalStore: JournalStoreProtocol {
     private func apply(_ draft: DishDraft, to dish: DishEntry) throws {
         dish.name = draft.name.trimmed
         dish.tasteScore = draft.tasteScore
-        dish.valueScore = draft.valueScore
+        dish.priceScore = draft.priceScore
+        dish.quantityScore = draft.quantityScore
         dish.wouldOrderAgain = draft.wouldOrderAgain
         dish.note = draft.note.trimmed
         dish.photoData = draft.photoData

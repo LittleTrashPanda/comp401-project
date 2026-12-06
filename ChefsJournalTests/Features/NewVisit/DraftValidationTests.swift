@@ -9,7 +9,8 @@ struct DraftValidationTests {
     @Test func draftWithZeroScoreIsIncomplete() {
         #expect(!Fixtures.visit(experience: 0).isComplete)
         #expect(!Fixtures.dish(taste: 0).isComplete)
-        #expect(!Fixtures.dish(value: 11).isComplete)
+        #expect(!Fixtures.dish(price: 11).isComplete)
+        #expect(!Fixtures.dish(quantity: 0).isComplete)
     }
 
     @Test func draftWithBlankDishNameIsIncomplete() {

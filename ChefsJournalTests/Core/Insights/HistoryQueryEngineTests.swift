@@ -14,7 +14,7 @@ struct HistoryQueryEngineTests {
     @Test func restaurantsAverageExperienceWhateverTheDishScore() throws {
         var filter = HistoryFilter()
         filter.searchText = "Hearthside"
-        filter.dishScore = .value
+        filter.dishScore = .price
 
         let found = try results(filter)
 
@@ -117,23 +117,25 @@ struct HistoryQueryEngineTests {
         #expect(try results(filter).map(\.restaurantName).sorted() == ["Sakura Sushi", "Tokyo House"])
     }
 
-    @Test func dishScoreChoosesTasteOrValue() throws {
+    @Test func dishScoreChoosesTastePriceOrQuantity() throws {
         var filter = HistoryFilter()
         filter.segment = .dishes
         filter.searchText = "Ribeye"
         #expect(try results(filter).first?.average == 9.0)
-        filter.dishScore = .value
+        filter.dishScore = .price
         #expect(try results(filter).first?.average == 7.0)
+        filter.dishScore = .quantity
+        #expect(try results(filter).first?.average == 8.0)
     }
 
     @Test func dishAtTwoLocationsOfOneRestaurantIsOneRow() {
         let butler = VisitSnapshot(date: now, experienceScore: 8, restaurantID: UUID(), restaurantName: "Chipotle",
                                    restaurantArea: "Butler",
-                                   dishes: [DishSnapshot(name: "Burrito", tasteScore: 8, valueScore: 6, date: now,
+                                   dishes: [DishSnapshot(name: "Burrito", tasteScore: 8, priceScore: 6, quantityScore: 6, date: now,
                                                          restaurantName: "Chipotle", restaurantArea: "Butler")])
         let washington = VisitSnapshot(date: now, experienceScore: 6, restaurantID: UUID(), restaurantName: "Chipotle",
                                        restaurantArea: "Washington",
-                                       dishes: [DishSnapshot(name: "burrito", tasteScore: 6, valueScore: 6, date: now,
+                                       dishes: [DishSnapshot(name: "burrito", tasteScore: 6, priceScore: 6, quantityScore: 6, date: now,
                                                              restaurantName: "Chipotle", restaurantArea: "Washington")])
         var filter = HistoryFilter()
         filter.segment = .dishes

@@ -115,7 +115,7 @@ private struct RestaurantDishRowView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            ScorePairView(taste: dish.tasteScore, value: dish.valueScore)
+            DishScoresView(taste: dish.tasteScore, price: dish.priceScore, quantity: dish.quantityScore)
         }
         .padding(.vertical, Spacing.s)
         .contentShape(.rect)
@@ -167,6 +167,42 @@ private struct RestaurantVisitRowView: View {
         }
         .padding(.vertical, Spacing.s)
         .contentShape(.rect)
+    }
+}
+
+/// Where the restaurant is: directions and change when it's pinned, otherwise a way to add a pin.
+struct RestaurantLocationSection: View {
+    let location: RestaurantLocation?
+    let onDirections: (RestaurantLocation) -> Void
+    let onPick: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            SectionHeading(title: "Location")
+            if let location {
+                Label(location.displayName, systemImage: "mappin.and.ellipse")
+                    .font(.body)
+                    .foregroundStyle(.journalInk)
+                ViewThatFits {
+                    HStack(spacing: Spacing.s) { buttons(for: location) }
+                    VStack(alignment: .leading, spacing: Spacing.s) { buttons(for: location) }
+                }
+            } else {
+                Button("Add location", systemImage: "mappin.circle", action: onPick)
+                    .buttonStyle(OutlineButtonStyle())
+                    .accessibilityIdentifier("addLocationButton")
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func buttons(for location: RestaurantLocation) -> some View {
+        Button("Directions", systemImage: "car.fill") { onDirections(location) }
+            .buttonStyle(PrimaryButtonStyle())
+            .accessibilityIdentifier("directionsButton")
+        Button("Change location", systemImage: "arrow.triangle.swap", action: onPick)
+            .buttonStyle(OutlineButtonStyle())
+            .accessibilityIdentifier("changeLocationButton")
     }
 }
 

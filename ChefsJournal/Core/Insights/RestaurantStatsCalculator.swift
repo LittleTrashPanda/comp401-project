@@ -29,6 +29,12 @@ enum RestaurantStatsCalculator {
         }
     }
 
+    /// A visit's dish score: each dish's own average, averaged across the dishes. Nil with no dishes.
+    static func dishAverage(of dishes: [DishSnapshot]) -> Double? {
+        guard !dishes.isEmpty else { return nil }
+        return dishes.map(\.averageScore).reduce(0, +) / Double(dishes.count)
+    }
+
     static func average(of scores: [Int]) -> Double? {
         guard !scores.isEmpty else { return nil }
         return Double(scores.reduce(0, +)) / Double(scores.count)
@@ -36,7 +42,8 @@ enum RestaurantStatsCalculator {
 
     private static func isRankedHigher(_ lhs: DishSnapshot, _ rhs: DishSnapshot) -> Bool {
         if lhs.tasteScore != rhs.tasteScore { return lhs.tasteScore > rhs.tasteScore }
-        if lhs.valueScore != rhs.valueScore { return lhs.valueScore > rhs.valueScore }
+        if lhs.priceScore != rhs.priceScore { return lhs.priceScore > rhs.priceScore }
+        if lhs.quantityScore != rhs.quantityScore { return lhs.quantityScore > rhs.quantityScore }
         if lhs.date != rhs.date { return lhs.date > rhs.date }
         return lhs.name < rhs.name
     }
