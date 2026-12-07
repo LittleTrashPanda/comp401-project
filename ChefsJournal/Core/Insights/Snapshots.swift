@@ -47,7 +47,6 @@ struct VisitSnapshot: Sendable, Hashable, Identifiable {
     var id = UUID()
     var date = Date.distantPast
     var visitType = VisitType.dineIn
-    var experienceScore = 0
     var note = ""
     var restaurantID = UUID()
     var restaurantName = ""
@@ -97,7 +96,6 @@ extension VisitSnapshot {
             id: visit.id,
             date: visit.date,
             visitType: visit.visitType,
-            experienceScore: visit.experienceScore,
             note: visit.note,
             restaurantID: visit.restaurant?.id ?? UUID(),
             restaurantName: visit.restaurant?.name ?? "",

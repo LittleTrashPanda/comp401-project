@@ -5,36 +5,37 @@ import Testing
 struct RestaurantStatsCalculatorTests {
     private let now = Date(timeIntervalSince1970: 1_800_000_000)
 
-    private func visit(daysAgo: Int, experience: Int, dishes: [DishSnapshot] = []) -> VisitSnapshot {
-        VisitSnapshot(date: now.addingTimeInterval(-86_400 * Double(daysAgo)), experienceScore: experience, dishes: dishes)
+    private func visit(daysAgo: Int, dishes: [DishSnapshot] = []) -> VisitSnapshot {
+        VisitSnapshot(date: now.addingTimeInterval(-86_400 * Double(daysAgo)), dishes: dishes)
     }
 
-    @Test func bellaAverageIsSevenPointEight() throws {
-        let scores = [8, 9, 7, 8, 7, 8]
-        let visits = scores.enumerated().map { visit(daysAgo: 100 - $0.offset * 10, experience: $0.element) }
+    @Test func averageDishScoreSpansEveryDishAcrossVisits() throws {
+        let visits = [
+            visit(daysAgo: 20, dishes: [DishSnapshot(tasteScore: 9, priceScore: 6, quantityScore: 6)]),
+            visit(daysAgo: 10, dishes: [DishSnapshot(tasteScore: 8, priceScore: 8, quantityScore: 8),
+                                        DishSnapshot(tasteScore: 6, priceScore: 6, quantityScore: 6)]),
+        ]
 
         let summary = RestaurantStatsCalculator.summary(for: visits)
 
-        #expect(summary.visitCount == 6)
-        let average = try #require(summary.averageExperience)
-        #expect(abs(average - 47.0 / 6.0) < 0.0001)
-        #expect(ScoreFormatting.average(average, locale: Locale(identifier: "en_US")) == "7.8")
+        #expect(summary.visitCount == 2)
+        #expect(summary.averageDishScore == 7.0)
         #expect(summary.lastVisited == visits.last?.date)
     }
 
     @Test func sakuraSummaryHasOneVisitAndBestDish() {
-        let roll = DishSnapshot(name: "California Roll", tasteScore: 7, priceScore: 9, quantityScore: 9, wouldOrderAgain: true)
-        let summary = RestaurantStatsCalculator.summary(for: [visit(daysAgo: 0, experience: 5, dishes: [roll])])
+        let roll = DishSnapshot(name: "California Roll", tasteScore: 7, priceScore: 9, quantityScore: 8, wouldOrderAgain: true)
+        let summary = RestaurantStatsCalculator.summary(for: [visit(daysAgo: 0, dishes: [roll])])
 
         #expect(summary.visitCount == 1)
-        #expect(summary.averageExperience == 5.0)
+        #expect(summary.averageDishScore == 8.0)
         #expect(summary.bestDishes.map(\.name) == ["California Roll"])
     }
 
     @Test func emptyVisitsGiveEmptySummary() {
         let summary = RestaurantStatsCalculator.summary(for: [])
         #expect(summary.visitCount == 0)
-        #expect(summary.averageExperience == nil)
+        #expect(summary.averageDishScore == nil)
         #expect(summary.lastVisited == nil)
         #expect(summary.bestDishes.isEmpty)
     }
@@ -49,7 +50,7 @@ struct RestaurantStatsCalculatorTests {
             DishSnapshot(name: "Carbonara", tasteScore: 9, priceScore: 7, quantityScore: 7, date: newer),
             DishSnapshot(name: "Lasagne", tasteScore: 9, priceScore: 8, quantityScore: 8, date: newer),
         ]
-        let summary = RestaurantStatsCalculator.summary(for: [VisitSnapshot(date: newer, experienceScore: 8, dishes: dishes)])
+        let summary = RestaurantStatsCalculator.summary(for: [VisitSnapshot(date: newer, dishes: dishes)])
 
         #expect(summary.bestDishes.map(\.name) == ["Lasagne", "Tiramisu", "Carbonara", "calzone "])
     }
@@ -59,7 +60,7 @@ struct RestaurantStatsCalculatorTests {
             DishSnapshot(name: "Small Plate", tasteScore: 8, priceScore: 7, quantityScore: 4),
             DishSnapshot(name: "Big Plate", tasteScore: 8, priceScore: 7, quantityScore: 9),
         ]
-        let summary = RestaurantStatsCalculator.summary(for: [VisitSnapshot(experienceScore: 8, dishes: dishes)])
+        let summary = RestaurantStatsCalculator.summary(for: [VisitSnapshot(dishes: dishes)])
 
         #expect(summary.bestDishes.map(\.name) == ["Big Plate", "Small Plate"])
     }

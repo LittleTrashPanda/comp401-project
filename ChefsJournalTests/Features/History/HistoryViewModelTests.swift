@@ -29,15 +29,21 @@ struct HistoryViewModelTests {
         #expect(subtitle.hasPrefix("Sakura Sushi, Downtown · Ordered 1 times"))
     }
 
-    private static func result(kind: HistoryResult.Kind, area: String) -> HistoryResult {
+    @Test func missingAverageShowsADash() {
+        let viewModel = HistoryViewModel()
+        #expect(viewModel.averageText(for: Self.result(kind: .restaurant, area: "", average: nil)) == "—")
+        #expect(viewModel.averageText(for: Self.result(kind: .restaurant, area: "")) == "7.0")
+    }
+
+    private static func result(kind: HistoryResult.Kind, area: String, average: Double? = 7) -> HistoryResult {
         HistoryResult(id: UUID().uuidString, kind: kind, name: "Sakura Sushi", restaurantID: UUID(),
                       restaurantName: "Sakura Sushi", restaurantArea: area, visitCount: 1,
-                      lastVisited: .now, average: 7)
+                      lastVisited: .now, average: average)
     }
 
     @Test(arguments: [
-        (HistoryFilter.Segment.restaurants, HistoryFilter.DishScore.taste, "Average Experience"),
-        (.restaurants, .price, "Average Experience"),
+        (HistoryFilter.Segment.restaurants, HistoryFilter.DishScore.taste, "Average Dish Score"),
+        (.restaurants, .price, "Average Dish Score"),
         (.dishes, .taste, "Average Taste"),
         (.dishes, .price, "Average Price"),
         (.dishes, .quantity, "Average Quantity"),

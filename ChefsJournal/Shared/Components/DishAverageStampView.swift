@@ -1,13 +1,12 @@
 import SwiftUI
 
-/// A visit's dish score in the Journal: every dish's taste, price and quantity averaged, then averaged
-/// across the dishes. Filled cobalt like the dish-score blocks, so it reads differently from the
-/// outlined experience stamp.
+/// A visit's dish score, on the Journal and restaurant pages: every dish's taste, price and quantity
+/// averaged, then averaged across the dishes. Filled cobalt like the dish-score blocks.
 struct DishAverageStampView: View {
     /// "7.3", or nil when the visit has no dishes.
     let averageText: String?
 
-    @ScaledMetric(relativeTo: .body) private var diameter = Sizing.experienceStampCompact
+    @ScaledMetric(relativeTo: .body) private var diameter = Sizing.scoreStamp
 
     var body: some View {
         Text(averageText ?? "–")

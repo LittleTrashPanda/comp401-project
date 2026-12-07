@@ -8,7 +8,6 @@ struct VisitDraft: Sendable, Equatable {
     var restaurantLocation: RestaurantLocation?
     var date = Date.now
     var visitType = VisitType.dineIn
-    var experienceScore = ScoreRange.unset
     var note = ""
     var dishes: [DishDraft] = []
 
@@ -16,15 +15,11 @@ struct VisitDraft: Sendable, Equatable {
         !restaurantName.trimmed.isEmpty
     }
 
-    var hasValidDetails: Bool {
-        ScoreRange.valid.contains(experienceScore)
-    }
-
     var hasCompleteDishes: Bool {
         !dishes.isEmpty && dishes.allSatisfy(\.isComplete)
     }
 
     var isComplete: Bool {
-        hasRestaurant && hasValidDetails && hasCompleteDishes
+        hasRestaurant && hasCompleteDishes
     }
 }

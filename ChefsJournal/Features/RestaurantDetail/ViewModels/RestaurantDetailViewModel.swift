@@ -31,7 +31,7 @@ final class RestaurantDetailViewModel: ObservableObject {
         let newestFirst = visits.sorted { $0.date > $1.date }
         let allDishes = visits.flatMap(\.dishes)
         let filteredDishes = RestaurantStatsCalculator.rankedLatestDishes(filter.apply(to: allDishes))
-        let oldestFirst = newestFirst.reversed()
+        let average = { (score: Double) in ScoreFormatting.average(score, locale: locale) }
         let location = newestFirst.first?.restaurantLocation
         let town = location?.town ?? ""
         return RestaurantDetailDisplay(
@@ -39,11 +39,8 @@ final class RestaurantDetailViewModel: ObservableObject {
             area: town.isEmpty ? (newestFirst.first?.restaurantArea ?? "") : town,
             location: location,
             visitCountText: summary.visitCount.formatted(.number.locale(locale)),
-            averageExperienceText: summary.averageExperience.map { ScoreFormatting.average($0, locale: locale) } ?? "—",
+            averageDishScoreText: summary.averageDishScore.map(average) ?? "—",
             lastVisitedText: summary.lastVisited.map { $0.lastVisitedDescription(relativeTo: now).string(in: locale) } ?? "—",
-            latestExperience: newestFirst.first?.experienceScore,
-            experiencePoints: oldestFirst.map { ScoreChartView.Point(date: $0.date, score: $0.experienceScore) },
-            trend: TrendCalculator.trend(for: oldestFirst.map(\.experienceScore)),
             headsUpLines: HeadsUpCalculator.items(for: allDishes).map { $0.line(locale: locale) },
             filterChips: filterChips(for: allDishes, locale: locale),
             dishes: filteredDishes.map { dish in
@@ -53,7 +50,8 @@ final class RestaurantDetailViewModel: ObservableObject {
             },
             visits: newestFirst.map { visit in
                 RestaurantVisitRow(id: visit.id, date: visit.date, visitTypeText: visit.visitType.title.string(in: locale),
-                                   experienceScore: visit.experienceScore, note: visit.note,
+                                   dishAverageText: RestaurantStatsCalculator.dishAverage(of: visit.dishes).map(average),
+                                   note: visit.note,
                                    dishNames: visit.dishes.map(\.name).joined(separator: ", "))
             }
         )

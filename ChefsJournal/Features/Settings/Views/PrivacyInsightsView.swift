@@ -13,7 +13,7 @@ struct PrivacyInsightsView: View {
             }
             Section("May be contributed") {
                 Label("Dish names with taste and value scores", systemImage: "fork.knife")
-                Label("Restaurant names with experience scores", systemImage: "star")
+                Label("Restaurant names with average dish scores", systemImage: "star")
             }
             Section("Never contributed") {
                 Label("Your notes and photos", systemImage: "note.text")

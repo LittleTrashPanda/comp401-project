@@ -7,7 +7,7 @@ struct HistoryFilter: Sendable, Hashable {
         case dishes
     }
 
-    /// Which dish score the Dishes list averages. Restaurants always average experience.
+    /// Which dish score the Dishes list averages. Restaurants always average every dish's overall score.
     enum DishScore: String, Sendable, CaseIterable {
         case taste
         case price
@@ -61,5 +61,6 @@ struct HistoryResult: Identifiable, Sendable, Hashable {
     let restaurantArea: String
     let visitCount: Int
     let lastVisited: Date
-    let average: Double
+    /// Nil for a restaurant whose visits have no dishes left (every dish entry was deleted).
+    let average: Double?
 }

@@ -52,7 +52,7 @@ struct ScoreSliderView: View {
     @Previewable @State var unset = 0
     @Previewable @State var set = 7
     VStack(spacing: Spacing.section) {
-        ScoreSliderView(title: "Restaurant experience", score: $unset, tint: .journalTomato)
+        ScoreSliderView(title: "Taste", score: $unset)
         ScoreSliderView(title: "Taste", score: $set)
     }
     .padding()

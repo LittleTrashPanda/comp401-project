@@ -15,10 +15,18 @@ struct RestaurantDetailViewModelTests {
         let display = RestaurantDetailViewModel.makeDisplay(from: try bella(), photos: [:], now: now, locale: locale)
 
         #expect(display.visitCountText == "6")
-        #expect(display.averageExperienceText == "7.8")
+        #expect(display.averageDishScoreText == "7.7")
         #expect(display.lastVisitedText == "3 weeks ago")
-        #expect(display.latestExperience == 8)
         #expect(display.visits.count == 6)
+    }
+
+    @Test func eachVisitShowsItsOwnDishAverageAndComments() throws {
+        let display = RestaurantDetailViewModel.makeDisplay(from: try bella(), photos: [:], now: now, locale: locale)
+        let latest = try #require(display.visits.first)
+
+        // Carbonara 8.3, Calzone 6.0 and Tiramisu 8.0, averaged.
+        #expect(latest.dishAverageText == "7.4")
+        #expect(latest.note == "Family dinner. Ask for the corner table.")
     }
 
     @Test func dishesAreOrderedBestFirst() throws {
@@ -46,29 +54,9 @@ struct RestaurantDetailViewModelTests {
 }
 
 @MainActor
-struct RestaurantDetailTrendTests {
-    @Test func bellaChartsAllSixScoresAsSteady() throws {
-        let now = Date.now
-        let bella = try PreviewData.visitSnapshots(now: now).filter { $0.restaurantName == "Bella Italia" }
-        let display = RestaurantDetailViewModel.makeDisplay(from: bella, photos: [:], now: now)
-
-        #expect(display.experiencePoints.map(\.score) == [8, 9, 7, 8, 7, 8])
-        #expect(display.trend == .steady)
-    }
-
-    @Test func singleVisitHasNoTrend() throws {
-        let now = Date.now
-        let sakura = try PreviewData.visitSnapshots(now: now).filter { $0.restaurantName == "Sakura Sushi" }
-        let display = RestaurantDetailViewModel.makeDisplay(from: sakura, photos: [:], now: now)
-        #expect(display.trend == nil)
-        #expect(display.experiencePoints.count == 1)
-    }
-}
-
-@MainActor
 struct RestaurantDetailLocationTests {
     private func visit(area: String, location: RestaurantLocation?) -> VisitSnapshot {
-        VisitSnapshot(date: .now, experienceScore: 7, restaurantName: "Sakura Sushi", restaurantArea: area,
+        VisitSnapshot(date: .now, restaurantName: "Sakura Sushi", restaurantArea: area,
                       restaurantLocation: location)
     }
 

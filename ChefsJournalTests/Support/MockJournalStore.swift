@@ -24,7 +24,7 @@ final class MockJournalStore: JournalStoreProtocol {
     func saveNewVisit(_ draft: VisitDraft) throws -> Visit {
         if let errorToThrow { throw errorToThrow }
         savedDrafts.append(draft)
-        return Visit(date: draft.date, visitType: draft.visitType, experienceScore: draft.experienceScore, note: draft.note)
+        return Visit(date: draft.date, visitType: draft.visitType, note: draft.note)
     }
 
     func updateVisit(_ visit: Visit, with draft: VisitDraft) throws {

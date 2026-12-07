@@ -23,8 +23,8 @@ enum ExportError: LocalizedError {
 /// Writes the journal as CSV (one row per dish entry) or a PDF (one section per restaurant).
 struct JournalExporter {
     private static let columns: [LocalizedStringResource] = [
-        "Restaurant", "Area", "Date", "Visit type", "Experience", "Dish", "Taste", "Price", "Quantity",
-        "Would order again", "Ordered by", "Tags", "Problem for", "Visit note", "Dish note",
+        "Restaurant", "Area", "Date", "Visit type", "Dish", "Taste", "Price", "Quantity",
+        "Would order again", "Ordered by", "Tags", "Problem for", "Visit comments", "Dish note",
     ]
     /// Dish, Taste, Price, Quantity, Would order again, Ordered by, Tags and Problem for.
     private static let dishColumnCount = 8
@@ -45,7 +45,7 @@ struct JournalExporter {
 
     private func rows(for visit: VisitSnapshot) -> [[String]] {
         let visitFields = [visit.restaurantName, visit.restaurantArea, isoDate(visit.date),
-                           visit.visitType.title.string(in: locale), String(visit.experienceScore)]
+                           visit.visitType.title.string(in: locale)]
         guard !visit.dishes.isEmpty else {
             return [visitFields + Array(repeating: "", count: Self.dishColumnCount) + [visit.note, ""]]
         }

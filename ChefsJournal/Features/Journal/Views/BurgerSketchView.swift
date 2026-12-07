@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// A pencil that sketches a burger, then rests beside it with a short line trailing from its tip.
-/// Plays once per launch and again whenever it's tapped. Drawn instantly when Reduce Motion is on.
+/// A pencil that sketches a burger, then ticks a small check mark beside it and rests there.
+/// Plays when the app is first opened and again whenever it's tapped — never just because the
+/// Journal screen reappears. Drawn instantly when Reduce Motion is on.
 struct BurgerSketchView: View {
     let playsAnimation: Bool
     let onAnimationStarted: () -> Void
@@ -9,6 +10,9 @@ struct BurgerSketchView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var progress: Double
     @State private var replayCount = 0
+    /// The last tap that was drawn. `.task` reruns whenever the view reappears (coming back from a
+    /// restaurant, switching tabs), so only a tap that hasn't been drawn yet may replay it.
+    @State private var drawnReplayCount = 0
 
     init(playsAnimation: Bool, onAnimationStarted: @escaping () -> Void = {}) {
         self.playsAnimation = playsAnimation
@@ -30,7 +34,8 @@ struct BurgerSketchView: View {
         .task(id: replayCount) {
             if replayCount == 0 {
                 await playOnLaunch()
-            } else {
+            } else if replayCount != drawnReplayCount {
+                drawnReplayCount = replayCount
                 await draw(from: 0)
             }
         }
@@ -102,7 +107,10 @@ private struct BurgerSketchFrame: View, @MainActor Animatable {
     }
 }
 
-/// The burger outline plus the trailing pencil line, in a fixed design space.
+/// The burger outline plus the check mark, in a fixed design space.
+/// Each shape starts on the side the previous one ended (left or right), so the pencil never
+/// darts across the drawing: bun ends left → lettuce left to right → patty right round to right →
+/// bottom bun from the bottom right back to it → check mark beside it.
 private enum BurgerSketchPath {
     static let canvas = CGSize(width: 130, height: 84)
     static let start = CGPoint(x: 10, y: 40)
@@ -114,9 +122,9 @@ private enum BurgerSketchPath {
         var path = Path()
         addTopBun(to: &path)
         addLettuce(to: &path)
-        path.addRoundedRect(in: CGRect(x: 12, y: 50, width: 76, height: 12), cornerSize: CGSize(width: 6, height: 6))
+        addPatty(to: &path)
         addBottomBun(to: &path)
-        addPencilTrail(to: &path)
+        addCheckMark(to: &path)
         return path
     }()
 
@@ -197,18 +205,31 @@ private enum BurgerSketchPath {
         }
     }
 
-    private static func addBottomBun(to path: inout Path) {
-        path.move(to: CGPoint(x: 10, y: 66))
-        path.addLine(to: CGPoint(x: 90, y: 66))
-        path.addQuadCurve(to: CGPoint(x: 82, y: 77), control: CGPoint(x: 90, y: 77))
-        path.addLine(to: CGPoint(x: 18, y: 77))
-        path.addQuadCurve(to: CGPoint(x: 10, y: 66), control: CGPoint(x: 10, y: 77))
+    /// A rounded patty drawn from its right end, up and over the top, round the left and back to the right.
+    private static func addPatty(to path: inout Path) {
+        path.move(to: CGPoint(x: 88, y: 56))
+        path.addQuadCurve(to: CGPoint(x: 82, y: 50), control: CGPoint(x: 88, y: 50))
+        path.addLine(to: CGPoint(x: 18, y: 50))
+        path.addQuadCurve(to: CGPoint(x: 12, y: 56), control: CGPoint(x: 12, y: 50))
+        path.addQuadCurve(to: CGPoint(x: 18, y: 62), control: CGPoint(x: 12, y: 62))
+        path.addLine(to: CGPoint(x: 82, y: 62))
+        path.addQuadCurve(to: CGPoint(x: 88, y: 56), control: CGPoint(x: 88, y: 62))
     }
 
-    /// The little stroke from the burger to where the pencil comes to rest.
-    private static func addPencilTrail(to path: inout Path) {
-        path.move(to: CGPoint(x: 96, y: 74))
-        path.addQuadCurve(to: CGPoint(x: 112, y: 70), control: CGPoint(x: 104, y: 80))
+    /// Starts and finishes at the bottom-right corner, so it leads straight into the check mark.
+    private static func addBottomBun(to path: inout Path) {
+        path.move(to: CGPoint(x: 82, y: 77))
+        path.addQuadCurve(to: CGPoint(x: 90, y: 66), control: CGPoint(x: 90, y: 77))
+        path.addLine(to: CGPoint(x: 10, y: 66))
+        path.addQuadCurve(to: CGPoint(x: 18, y: 77), control: CGPoint(x: 10, y: 77))
+        path.addLine(to: CGPoint(x: 82, y: 77))
+    }
+
+    /// A small, slightly hand-drawn tick beside the burger, ending where the pencil rests.
+    private static func addCheckMark(to path: inout Path) {
+        path.move(to: CGPoint(x: 96, y: 66))
+        path.addQuadCurve(to: CGPoint(x: 102, y: 75), control: CGPoint(x: 98, y: 71))
+        path.addQuadCurve(to: CGPoint(x: 117, y: 56), control: CGPoint(x: 106, y: 64))
     }
 }
 

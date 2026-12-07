@@ -2,7 +2,8 @@ import Foundation
 
 struct RestaurantSummary: Sendable, Equatable {
     let visitCount: Int
-    let averageExperience: Double?
+    /// Every dish's own average, averaged across all of the restaurant's dishes. Nil with no dishes.
+    let averageDishScore: Double?
     let lastVisited: Date?
     /// The latest instance of each dish, best first.
     let bestDishes: [DishSnapshot]
@@ -12,7 +13,7 @@ enum RestaurantStatsCalculator {
     static func summary(for visits: [VisitSnapshot]) -> RestaurantSummary {
         RestaurantSummary(
             visitCount: visits.count,
-            averageExperience: average(of: visits.map(\.experienceScore)),
+            averageDishScore: dishAverage(of: visits.flatMap(\.dishes)),
             lastVisited: visits.map(\.date).max(),
             bestDishes: rankedLatestDishes(visits.flatMap(\.dishes))
         )

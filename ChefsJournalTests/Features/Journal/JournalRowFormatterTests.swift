@@ -51,9 +51,8 @@ struct JournalRowFormatterTests {
         #expect(formatter.dishAverageText(for: []) == nil)
     }
 
-    @Test func rowShowsDishAverageNotExperience() {
-        let visit = VisitSnapshot(date: now, experienceScore: 2,
-                                  dishes: [DishSnapshot(name: "Ribeye", tasteScore: 9, priceScore: 7, quantityScore: 8)])
+    @Test func rowShowsTheVisitsDishAverage() {
+        let visit = VisitSnapshot(date: now, dishes: [DishSnapshot(name: "Ribeye", tasteScore: 9, priceScore: 7, quantityScore: 8)])
         #expect(formatter.row(for: visit, now: now).dishAverageText == "8.0")
     }
 }

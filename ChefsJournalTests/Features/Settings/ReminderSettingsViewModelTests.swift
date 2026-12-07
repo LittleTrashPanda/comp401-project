@@ -49,7 +49,7 @@ struct ReminderSettingsViewModelTests {
 
     @Test func testReminderUsesMostRecentRestaurant() async throws {
         let journal = try TestJournal()
-        try journal.store.saveNewVisit(Fixtures.visit(at: "Hearthside Steakhouse", experience: 9))
+        try journal.store.saveNewVisit(Fixtures.visit(at: "Hearthside Steakhouse"))
         let viewModel = makeViewModel()
         await viewModel.loadAuthorization()
 

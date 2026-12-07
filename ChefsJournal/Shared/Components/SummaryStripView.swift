@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Columns of value + caption, e.g. Visits · Avg. experience · Last visited.
+/// Columns of value + caption, e.g. Visits · Avg. dish score · Last visited.
 struct SummaryStripView: View {
     struct Column: Identifiable {
         let id = UUID()
@@ -41,7 +41,7 @@ struct SummaryStripView: View {
 #Preview("Restaurant summary") {
     SummaryStripView(columns: [
         .init(value: "6", caption: "Visits"),
-        .init(value: "7.8", caption: "Avg. experience"),
+        .init(value: "7.8", caption: "Avg. dish score"),
         .init(value: "3 weeks ago", caption: "Last visited"),
     ])
     .padding()

@@ -21,7 +21,7 @@ struct ScheduledReminder: Sendable, Equatable {
 extension ScheduledReminder {
     /// "Been a while — You rate Hearthside Steakhouse 8.6 on average. Last visited 3 weeks ago."
     init(_ reminder: BeenAWhileReminder) {
-        let average = ScoreFormatting.average(reminder.averageExperience)
+        let average = ScoreFormatting.average(reminder.averageScore)
         let lastVisited = String(localized: reminder.lastVisited.lastVisitedDescription(relativeTo: reminder.fireDate))
         self.init(
             id: reminder.id,

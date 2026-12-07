@@ -44,7 +44,7 @@ struct JournalPDFPage: View {
     private func visitSection(_ visit: VisitSnapshot) -> some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             Divider()
-            Text("\(visit.date.formatted(date: .long, time: .omitted)) · \(String(localized: visit.visitType.title)) · Experience \(visit.experienceScore)/10")
+            Text("\(visit.date.formatted(date: .long, time: .omitted)) · \(String(localized: visit.visitType.title))")
                 .font(.headline)
             if !visit.note.isEmpty {
                 Text(visit.note)

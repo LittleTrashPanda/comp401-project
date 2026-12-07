@@ -22,7 +22,6 @@ extension VisitDraft {
             restaurantLocation: visit.restaurant?.location,
             date: visit.date,
             visitType: visit.visitType,
-            experienceScore: visit.experienceScore,
             note: visit.note,
             dishes: visit.orderedDishes.map(DishDraft.init(entry:))
         )

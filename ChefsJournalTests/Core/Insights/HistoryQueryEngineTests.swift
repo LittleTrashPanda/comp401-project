@@ -11,7 +11,11 @@ struct HistoryQueryEngineTests {
         return HistoryQueryEngine.results(restaurants: RestaurantSnapshot.grouping(visits), filter: filter, now: now)
     }
 
-    @Test func restaurantsAverageExperienceWhateverTheDishScore() throws {
+    private func dish(scoring score: Int) -> DishSnapshot {
+        DishSnapshot(tasteScore: score, priceScore: score, quantityScore: score)
+    }
+
+    @Test func restaurantsAverageEveryDishWhateverTheDishScore() throws {
         var filter = HistoryFilter()
         filter.searchText = "Hearthside"
         filter.dishScore = .price
@@ -20,14 +24,14 @@ struct HistoryQueryEngineTests {
 
         #expect(found.map(\.name) == ["Hearthside Steakhouse"])
         #expect(found.first?.visitCount == 5)
-        #expect(found.first?.average == 8.6)
+        #expect(found.first?.average == 8.0)
     }
 
     @Test func threeMonthsExcludesRestaurantsVisitedSince() {
-        let recent = VisitSnapshot(date: now.addingTimeInterval(-86_400 * 30), experienceScore: 8,
-                                   restaurantID: UUID(), restaurantName: "Recent")
-        let old = VisitSnapshot(date: now.addingTimeInterval(-86_400 * 100), experienceScore: 8,
-                                restaurantID: UUID(), restaurantName: "Old")
+        let recent = VisitSnapshot(date: now.addingTimeInterval(-86_400 * 30), restaurantID: UUID(), restaurantName: "Recent",
+                                   dishes: [dish(scoring: 8)])
+        let old = VisitSnapshot(date: now.addingTimeInterval(-86_400 * 100), restaurantID: UUID(), restaurantName: "Old",
+                                dishes: [dish(scoring: 8)])
         var filter = HistoryFilter()
         filter.lastVisitedOlderThan = .threeMonths
 
@@ -61,12 +65,12 @@ struct HistoryQueryEngineTests {
         let downtownID = UUID()
         let uptownID = UUID()
         let visits = [
-            VisitSnapshot(date: now, experienceScore: 8, restaurantID: downtownID,
-                          restaurantName: "Sakura Sushi", restaurantArea: "Downtown"),
-            VisitSnapshot(date: now, experienceScore: 6, restaurantID: downtownID,
-                          restaurantName: "Sakura Sushi", restaurantArea: "Downtown"),
-            VisitSnapshot(date: now, experienceScore: 4, restaurantID: uptownID,
-                          restaurantName: "Sakura Sushi", restaurantArea: "Uptown"),
+            VisitSnapshot(date: now, restaurantID: downtownID, restaurantName: "Sakura Sushi",
+                          restaurantArea: "Downtown", dishes: [dish(scoring: 8)]),
+            VisitSnapshot(date: now, restaurantID: downtownID, restaurantName: "Sakura Sushi",
+                          restaurantArea: "Downtown", dishes: [dish(scoring: 6)]),
+            VisitSnapshot(date: now, restaurantID: uptownID, restaurantName: "Sakura Sushi",
+                          restaurantArea: "Uptown", dishes: [dish(scoring: 4)]),
         ]
 
         let found = HistoryQueryEngine.results(restaurants: RestaurantSnapshot.grouping(visits),
@@ -129,11 +133,11 @@ struct HistoryQueryEngineTests {
     }
 
     @Test func dishAtTwoLocationsOfOneRestaurantIsOneRow() {
-        let butler = VisitSnapshot(date: now, experienceScore: 8, restaurantID: UUID(), restaurantName: "Chipotle",
+        let butler = VisitSnapshot(date: now, restaurantID: UUID(), restaurantName: "Chipotle",
                                    restaurantArea: "Butler",
                                    dishes: [DishSnapshot(name: "Burrito", tasteScore: 8, priceScore: 6, quantityScore: 6, date: now,
                                                          restaurantName: "Chipotle", restaurantArea: "Butler")])
-        let washington = VisitSnapshot(date: now, experienceScore: 6, restaurantID: UUID(), restaurantName: "Chipotle",
+        let washington = VisitSnapshot(date: now, restaurantID: UUID(), restaurantName: "Chipotle",
                                        restaurantArea: "Washington",
                                        dishes: [DishSnapshot(name: "burrito", tasteScore: 6, priceScore: 6, quantityScore: 6, date: now,
                                                              restaurantName: "Chipotle", restaurantArea: "Washington")])
@@ -147,6 +151,17 @@ struct HistoryQueryEngineTests {
         #expect(found.first?.visitCount == 2)
         #expect(found.first?.average == 7.0)
         #expect(found.first?.restaurantArea == "")
+    }
+
+    @Test func restaurantWithNoDishesLeftStaysListedLast() {
+        let emptied = VisitSnapshot(date: now, restaurantID: UUID(), restaurantName: "Emptied")
+        let scored = VisitSnapshot(date: now, restaurantID: UUID(), restaurantName: "Scored", dishes: [dish(scoring: 3)])
+
+        let found = HistoryQueryEngine.results(restaurants: RestaurantSnapshot.grouping([emptied, scored]),
+                                               filter: HistoryFilter(), now: now)
+
+        #expect(found.map(\.name) == ["Scored", "Emptied"])
+        #expect(found.last?.average == nil)
     }
 
     @Test func emptyJournalReturnsNoResults() {

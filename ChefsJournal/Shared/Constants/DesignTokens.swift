@@ -17,7 +17,7 @@ extension ShapeStyle where Self == Color {
     static var journalCobalt: Color { Color("JournalCobalt") }
     /// Score stack and selected chip fill.
     static var journalCobaltSoft: Color { Color("JournalCobaltSoft") }
-    /// Experience, caution, destructive.
+    /// Allergens, caution, destructive.
     static var journalTomato: Color { Color("JournalTomato") }
     /// Heads-up background.
     static var journalTomatoSoft: Color { Color("JournalTomatoSoft") }
@@ -72,15 +72,14 @@ enum Sizing {
     static let minimumTapTarget: CGFloat = 44
     static let hairline: CGFloat = 1
     static let stampStroke: CGFloat = 2
-    static let experienceStampRegular: CGFloat = 82
-    static let experienceStampCompact: CGFloat = 55
+    /// The round dish-average stamp on visit rows.
+    static let scoreStamp: CGFloat = 55
     static let visitRowPhoto: CGFloat = 52
     static let dishRowPhoto: CGFloat = 64
     static let newLogPressedOffset: CGFloat = 4
     static let disabledOpacity: Double = 0.4
     static let softFillOpacity: Double = 0.12
     static let pressedOpacity: Double = 0.8
-    static let chartHeight: CGFloat = 180
     static let heroAspectRatio: CGFloat = 4.0 / 3.0
     static let heroPhotoSide: CGFloat = 360
     static let avatar: CGFloat = 40

@@ -62,13 +62,12 @@ struct NewVisitViewModelTests {
         #expect(viewModel.currentStep == .details)
     }
 
-    @Test func cannotAdvanceFromDetailsWithUnsetExperience() {
+    @Test func detailsNeedNoRatingToAdvance() {
         let viewModel = makeViewModel()
         viewModel.searchQuery = "Sakura Sushi"
         viewModel.addNewRestaurant()
 
-        #expect(!viewModel.canAdvance)
-        viewModel.draft.experienceScore = 5
+        #expect(viewModel.currentStep == .details)
         #expect(viewModel.canAdvance)
     }
 
@@ -76,7 +75,6 @@ struct NewVisitViewModelTests {
         let viewModel = makeViewModel()
         viewModel.searchQuery = "Sakura Sushi"
         viewModel.addNewRestaurant()
-        viewModel.draft.experienceScore = 5
         viewModel.advance()
 
         #expect(viewModel.currentStep == .dishes)
@@ -88,7 +86,6 @@ struct NewVisitViewModelTests {
         let viewModel = makeViewModel(store: store)
         viewModel.searchQuery = "Sakura Sushi"
         viewModel.addNewRestaurant()
-        viewModel.draft.experienceScore = 5
         viewModel.draft.note = "Long wait"
         viewModel.advance()
         viewModel.beginAddingDish()
@@ -99,7 +96,7 @@ struct NewVisitViewModelTests {
 
         #expect(store.savedDrafts.count == 1)
         #expect(store.savedDrafts.first?.restaurantName == "Sakura Sushi")
-        #expect(store.savedDrafts.first?.experienceScore == 5)
+        #expect(store.savedDrafts.first?.note == "Long wait")
         #expect(store.savedDrafts.first?.dishes.map(\.name) == ["California Roll"])
     }
 
@@ -141,7 +138,6 @@ struct NewVisitViewModelTests {
         let viewModel = makeViewModel(store: store)
         viewModel.searchQuery = "Sakura Sushi"
         viewModel.addNewRestaurant()
-        viewModel.draft.experienceScore = 5
         viewModel.beginAddingDish()
         viewModel.commitDish(Fixtures.dish())
 

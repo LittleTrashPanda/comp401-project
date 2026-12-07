@@ -6,7 +6,8 @@ struct BeenAWhileReminder: Identifiable, Sendable, Hashable {
     let id: String
     let restaurantID: UUID
     let restaurantName: String
-    let averageExperience: Double
+    /// The restaurant's average dish score.
+    let averageScore: Double
     let lastVisited: Date
     let fireDate: Date
 }
@@ -26,7 +27,7 @@ enum BeenAWhileFinder {
     /// iOS keeps at most 64 pending notifications per app; stay well under it.
     static let maximumPendingReminders = 30
 
-    /// Restaurants averaging 8+ get a reminder at 5 PM on the day they reach 3 weeks without a visit.
+    /// Restaurants whose dishes average 8+ get a reminder at 5 PM on the day they reach 3 weeks without a visit.
     /// Ones that are already past that point get one reminder at the next 5 PM, unless `alreadyReminded`
     /// shows this stretch away was reminded about before.
     static func plan(restaurants: [RestaurantSnapshot], now: Date, alreadyReminded: Set<String>,
@@ -36,14 +37,14 @@ enum BeenAWhileFinder {
         var currentIDs: Set<String> = []
         for restaurant in restaurants {
             let summary = RestaurantStatsCalculator.summary(for: restaurant.visits)
-            guard let average = summary.averageExperience, let lastVisited = summary.lastVisited,
+            guard let average = summary.averageDishScore, let lastVisited = summary.lastVisited,
                   average >= minimumAverage,
                   let dueDate = dueDate(after: lastVisited, calendar: calendar) else { continue }
             let id = reminderID(restaurantID: restaurant.id, lastVisited: lastVisited)
             currentIDs.insert(id)
             let reminder = { (fireDate: Date) in
                 BeenAWhileReminder(id: id, restaurantID: restaurant.id, restaurantName: restaurant.name,
-                                   averageExperience: average, lastVisited: lastVisited, fireDate: fireDate)
+                                   averageScore: average, lastVisited: lastVisited, fireDate: fireDate)
             }
             if dueDate > now {
                 upcoming.append(reminder(dueDate))
@@ -51,7 +52,7 @@ enum BeenAWhileFinder {
                 overdue.append(reminder(next))
             }
         }
-        let cappedOverdue = overdue.sorted { $0.averageExperience > $1.averageExperience }.prefix(maximumOverdueReminders)
+        let cappedOverdue = overdue.sorted { $0.averageScore > $1.averageScore }.prefix(maximumOverdueReminders)
         let reminders = (Array(cappedOverdue) + upcoming.sorted { $0.fireDate < $1.fireDate })
             .prefix(maximumPendingReminders)
         return BeenAWhilePlan(reminders: Array(reminders), currentIDs: currentIDs)

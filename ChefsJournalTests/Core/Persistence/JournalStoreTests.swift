@@ -103,7 +103,7 @@ struct JournalStoreTests {
 
     @Test func saveNewVisitThrowsInvalidDraft() throws {
         let journal = try TestJournal()
-        let draft = Fixtures.visit(experience: 0)
+        let draft = Fixtures.visit(dishes: [])
 
         #expect(throws: JournalStoreError.invalidDraft) {
             try journal.store.saveNewVisit(draft)
@@ -125,15 +125,15 @@ struct JournalStoreTests {
 
 @MainActor
 struct JournalStoreUpdateTests {
-    @Test func updateVisitChangesScoreAndKeepsDishes() throws {
+    @Test func updateVisitChangesCommentsAndKeepsDishes() throws {
         let journal = try TestJournal()
-        let visit = try journal.store.saveNewVisit(Fixtures.visit(experience: 5))
+        let visit = try journal.store.saveNewVisit(Fixtures.visit())
         var draft = VisitDraft(visit: visit)
-        draft.experienceScore = 9
+        draft.note = "  Friendly staff, slow kitchen. "
 
         try journal.store.updateVisit(visit, with: draft)
 
-        #expect(visit.experienceScore == 9)
+        #expect(visit.note == "Friendly staff, slow kitchen.")
         #expect(try journal.count(DishEntry.self) == 1)
         #expect(visit.dishes?.first?.name == "California Roll")
     }

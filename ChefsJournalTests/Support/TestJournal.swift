@@ -29,10 +29,9 @@ enum Fixtures {
     static func visit(
         at restaurant: String = "Sakura Sushi",
         area: String = "",
-        experience: Int = 5,
         date: Date = .now,
         dishes: [DishDraft] = [dish()]
     ) -> VisitDraft {
-        VisitDraft(restaurantName: restaurant, restaurantArea: area, date: date, visitType: .dineIn, experienceScore: experience, dishes: dishes)
+        VisitDraft(restaurantName: restaurant, restaurantArea: area, date: date, visitType: .dineIn, dishes: dishes)
     }
 }
