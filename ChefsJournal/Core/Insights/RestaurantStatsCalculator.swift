@@ -21,7 +21,12 @@ enum RestaurantStatsCalculator {
 
     /// The latest instance per dish name, ranked by taste, then value, then most recent.
     static func rankedLatestDishes(_ dishes: [DishSnapshot]) -> [DishSnapshot] {
-        latestInstances(of: dishes).sorted(by: isRankedHigher)
+        rankedBestFirst(latestInstances(of: dishes))
+    }
+
+    /// Best first: taste, then price, then quantity, then most recent.
+    static func rankedBestFirst(_ dishes: [DishSnapshot]) -> [DishSnapshot] {
+        dishes.sorted(by: isRankedHigher)
     }
 
     static func latestInstances(of dishes: [DishSnapshot]) -> [DishSnapshot] {

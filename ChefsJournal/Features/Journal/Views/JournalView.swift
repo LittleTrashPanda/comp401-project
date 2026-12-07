@@ -77,7 +77,7 @@ private struct JournalRecentVisitsSection: View {
             }
             .padding(.bottom, Spacing.xs)
             ForEach(rows) { display in
-                NavigationLink(value: RestaurantRoute(id: display.row.restaurantID)) {
+                NavigationLink(value: RestaurantRoute(id: display.row.restaurantID, visitID: display.row.id)) {
                     JournalVisitRow(row: display.row, photoData: display.photoData)
                 }
                 .buttonStyle(.plain)

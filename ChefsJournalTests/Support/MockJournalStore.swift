@@ -45,6 +45,13 @@ final class MockJournalStore: JournalStoreProtocol {
         deletedVisits.append(visit)
     }
 
+    private(set) var deletedRestaurants: [Restaurant] = []
+
+    func deleteRestaurant(_ restaurant: Restaurant) throws {
+        if let errorToThrow { throw errorToThrow }
+        deletedRestaurants.append(restaurant)
+    }
+
     private(set) var updatedDishDrafts: [DishDraft] = []
 
     func updateDish(_ dish: DishEntry, with draft: DishDraft) throws {

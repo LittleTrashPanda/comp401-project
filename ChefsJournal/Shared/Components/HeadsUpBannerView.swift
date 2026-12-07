@@ -1,9 +1,17 @@
 import SwiftUI
 
+/// One flagged dish in the banner: what and for whom, then which visit it was logged on.
+struct HeadsUpLine: Hashable {
+    /// e.g. "Calzone — contains gluten (Eliza)".
+    let text: String
+    /// e.g. "From the Nov 15, 2026 visit"; nil hides the second line.
+    let detail: String?
+}
+
 /// Warning banner listing flagged dishes, or a calm "none" variant.
 struct HeadsUpBannerView: View {
-    /// Pre-formatted lines such as "Calzone — contains gluten (Eliza)". Empty shows the "none" variant.
-    let lines: [String]
+    /// Empty shows the "none" variant.
+    let lines: [HeadsUpLine]
 
     var body: some View {
         HStack(alignment: .top, spacing: Spacing.s) {
@@ -19,8 +27,15 @@ struct HeadsUpBannerView: View {
                         .foregroundStyle(.journalMuted)
                 } else {
                     ForEach(lines, id: \.self) { line in
-                        Text(line)
-                            .font(.callout)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(line.text)
+                                .font(.callout)
+                            if let detail = line.detail {
+                                Text(detail)
+                                    .font(.caption)
+                                    .foregroundStyle(.journalMuted)
+                            }
+                        }
                     }
                 }
             }
@@ -34,7 +49,10 @@ struct HeadsUpBannerView: View {
 }
 
 #Preview("Warning") {
-    HeadsUpBannerView(lines: ["Calzone — contains gluten (Eliza)", "Tiramisu — contains dairy (Liam, Eliza)"])
+    HeadsUpBannerView(lines: [
+        HeadsUpLine(text: "Calzone — contains gluten (Eliza)", detail: "From the Nov 15, 2026 and Oct 16, 2026 visits"),
+        HeadsUpLine(text: "Tiramisu — contains dairy (Liam and Eliza)", detail: "From the Nov 15, 2026 visit"),
+    ])
         .padding()
 }
 
@@ -44,7 +62,7 @@ struct HeadsUpBannerView: View {
 }
 
 #Preview("Accessibility size") {
-    HeadsUpBannerView(lines: ["Calzone — contains gluten (Eliza)"])
+    HeadsUpBannerView(lines: [HeadsUpLine(text: "Calzone — contains gluten (Eliza)", detail: "From the Nov 15, 2026 visit")])
         .padding()
         .environment(\.dynamicTypeSize, .accessibility3)
 }

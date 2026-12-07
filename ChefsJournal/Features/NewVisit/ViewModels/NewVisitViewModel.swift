@@ -97,12 +97,12 @@ final class NewVisitViewModel: ObservableObject {
     }
 
     /// Heads-up lines for an existing restaurant with flagged dishes. Empty for new restaurants.
-    var headsUpLines: [String] {
+    var headsUpLines: [HeadsUpLine] {
         guard let selectedRestaurant else { return [] }
         let dishes = (selectedRestaurant.visits ?? []).flatMap { visit in
             visit.orderedDishes.map { DishSnapshot($0, visit: visit) }
         }
-        return HeadsUpCalculator.items(for: dishes).map { $0.line() }
+        return HeadsUpCalculator.items(for: dishes).map { $0.bannerLine() }
     }
 
     func loadDiners() {
