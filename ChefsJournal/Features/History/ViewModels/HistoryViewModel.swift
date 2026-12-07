@@ -55,7 +55,7 @@ final class HistoryViewModel: ObservableObject {
 
     private var averageLabel: LocalizedStringResource {
         switch filter.segment {
-        case .restaurants: "Average Experience"
+        case .restaurants: "Average Dish Score"
         case .dishes:
             switch filter.dishScore {
             case .taste: "Average Taste"
@@ -85,7 +85,7 @@ final class HistoryViewModel: ObservableObject {
     }
 
     func averageText(for result: HistoryResult) -> String {
-        ScoreFormatting.average(result.average)
+        result.average.map { ScoreFormatting.average($0) } ?? "—"
     }
 
     static func title(for lastVisited: HistoryFilter.LastVisited?) -> LocalizedStringResource {

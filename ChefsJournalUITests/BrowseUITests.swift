@@ -6,7 +6,7 @@ final class BrowseUITests: XCTestCase {
     }
 
     @MainActor
-    func testBellaShowsSteadyTrendAndHeadsUp() {
+    func testBellaShowsHeadsUpAndNoExperienceHistory() {
         let app = XCUIApplication()
         app.launchArguments = ["-uiTesting", "-seedSampleData"]
         app.launch()
@@ -17,7 +17,8 @@ final class BrowseUITests: XCTestCase {
         bellaRow.tap()
 
         XCTAssertTrue(app.staticTexts["Calzone — contains gluten (Eliza)"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.descendants(matching: .any)["Trend: Steady"].exists)
+        XCTAssertFalse(app.staticTexts["Experience history"].exists)
+        XCTAssertTrue(app.staticTexts["Avg. dish score"].exists)
     }
 
     @MainActor

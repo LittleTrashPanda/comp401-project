@@ -20,7 +20,6 @@ final class LogVisitUITests: XCTestCase {
         search.typeText("Sakura Sushi")
         app.buttons["addRestaurantButton"].tap()
 
-        app.sliders["experienceSlider"].adjust(toNormalizedSliderPosition: 0.5)
         app.buttons["primaryActionButton"].tap()
 
         app.buttons["addDishButton"].tap()

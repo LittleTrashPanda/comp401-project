@@ -63,7 +63,6 @@ enum PreviewData {
                 restaurantName: "\(names[index % names.count]) \(index % 40)",
                 date: now.addingTimeInterval(-secondsPerDay * Double(index)),
                 visitType: index.isMultiple(of: 3) ? .takeOut : .dineIn,
-                experienceScore: index % ScoreRange.maximum + 1,
                 note: "Generated visit \(index)",
                 dishes: [DishDraft(name: "Dish \(index % 25)", tasteScore: (index + 3) % ScoreRange.maximum + 1,
                                    priceScore: (index + 6) % ScoreRange.maximum + 1,
@@ -89,15 +88,13 @@ enum PreviewData {
         [
             VisitDraft(
                 restaurantName: "Tokyo House", restaurantArea: "Uptown",
-                date: fixedDate(year: 2026, month: 10, day: 12), visitType: .dineIn, experienceScore: 7,
-                note: "Quick lunch at the counter.",
+                date: fixedDate(year: 2026, month: 10, day: 12), visitType: .dineIn, note: "Quick lunch at the counter.",
                 dishes: [DishDraft(name: "California Roll", tasteScore: 8, priceScore: 6, quantityScore: 7, wouldOrderAgain: true,
                                    note: "Fresh, but small for the price.")]
             ),
             VisitDraft(
                 restaurantName: "Sakura Sushi", restaurantArea: "Downtown",
-                date: fixedDate(year: 2026, month: 11, day: 6), visitType: .dineIn, experienceScore: 5,
-                note: "Long wait and cramped seating. Get take-out next time.",
+                date: fixedDate(year: 2026, month: 11, day: 6), visitType: .dineIn, note: "Long wait and cramped seating. Get take-out next time.",
                 dishes: [DishDraft(name: "California Roll", tasteScore: 7, priceScore: 9, quantityScore: 8, wouldOrderAgain: true,
                                    note: "Generous portion for the price. Compare with Tokyo House.",
                                    orderedByDinerID: diners.me,
@@ -107,16 +104,15 @@ enum PreviewData {
     }
 
     private static func bellaItalia(now: Date, diners: SampleDiners) -> [VisitDraft] {
-        let scoresOldestFirst = [8, 9, 7, 8, 7, 8]
+        let visitCount = 6
         let lastVisitDaysAgo = 21
         let daysBetweenVisits = 30
-        return scoresOldestFirst.enumerated().map { index, score in
-            let visitsAfterThis = scoresOldestFirst.count - 1 - index
+        return (0..<visitCount).map { index in
+            let visitsAfterThis = visitCount - 1 - index
             return VisitDraft(
                 restaurantName: "Bella Italia", restaurantArea: "Midtown",
                 date: daysAgo(lastVisitDaysAgo + visitsAfterThis * daysBetweenVisits, from: now),
-                visitType: .dineIn, experienceScore: score,
-                note: index == scoresOldestFirst.count - 1 ? "Family dinner. Ask for the corner table." : "",
+                visitType: .dineIn, note: index == visitCount - 1 ? "Family dinner. Ask for the corner table." : "",
                 dishes: bellaDishes(visitIndex: index, diners: diners)
             )
         }
@@ -135,16 +131,15 @@ enum PreviewData {
     }
 
     private static func hearthside(now: Date) -> [VisitDraft] {
-        let scoresOldestFirst = [8, 9, 8, 9, 9]
+        let visitCount = 5
         let lastVisitDaysAgo = 21
         let daysBetweenVisits = 45
-        return scoresOldestFirst.enumerated().map { index, score in
-            let visitsAfterThis = scoresOldestFirst.count - 1 - index
+        return (0..<visitCount).map { index in
+            let visitsAfterThis = visitCount - 1 - index
             return VisitDraft(
                 restaurantName: "Hearthside Steakhouse", restaurantArea: "Riverside",
                 date: daysAgo(lastVisitDaysAgo + visitsAfterThis * daysBetweenVisits, from: now),
-                visitType: .dineIn, experienceScore: score,
-                note: index == scoresOldestFirst.count - 1 ? "Anniversary dinner." : "",
+                visitType: .dineIn, note: index == visitCount - 1 ? "Anniversary dinner." : "",
                 dishes: [DishDraft(name: "Ribeye", tasteScore: 9, priceScore: 7, quantityScore: 8, wouldOrderAgain: true)]
             )
         }

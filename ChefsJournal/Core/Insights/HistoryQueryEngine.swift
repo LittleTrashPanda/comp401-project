@@ -19,7 +19,8 @@ enum HistoryQueryEngine {
             guard let lastVisited = restaurant.visits.map(\.date).max(),
                   matchesSearch(restaurant, text: filter.searchText),
                   matchesAttributes(restaurant.visits, dishes: restaurant.dishes, filter: filter) else { return nil }
-            guard let average = RestaurantStatsCalculator.average(of: restaurant.visits.map(\.experienceScore)) else { return nil }
+            // A restaurant whose dishes were all deleted still has visits, so it stays listed without an average.
+            let average = RestaurantStatsCalculator.dishAverage(of: restaurant.dishes)
             return HistoryResult(
                 id: restaurant.id.uuidString, kind: .restaurant, name: restaurant.name,
                 restaurantID: restaurant.id, restaurantName: restaurant.name, restaurantArea: restaurant.area,
@@ -99,7 +100,8 @@ enum HistoryQueryEngine {
     private static func sort(_ results: [HistoryResult], by sort: HistoryFilter.Sort) -> [HistoryResult] {
         results.sorted { lhs, rhs in
             switch sort {
-            case .score where lhs.average != rhs.average: lhs.average > rhs.average
+            // No average sorts below every score.
+            case .score where lhs.average != rhs.average: (lhs.average ?? -1) > (rhs.average ?? -1)
             case .recency where lhs.lastVisited != rhs.lastVisited: lhs.lastVisited > rhs.lastVisited
             case .visits where lhs.visitCount != rhs.visitCount: lhs.visitCount > rhs.visitCount
             default: lhs.name.localizedStandardCompare(rhs.name) == .orderedAscending

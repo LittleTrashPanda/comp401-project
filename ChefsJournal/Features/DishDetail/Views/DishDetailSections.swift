@@ -15,9 +15,31 @@ struct DishTitleHeader: View {
             Text(display.restaurantName)
                 .font(.journalSubtitle)
                 .foregroundStyle(.journalInk)
+            if !display.flagTexts.isEmpty {
+                DishFlagsLine(flagTexts: display.flagTexts)
+                    .padding(.top, Spacing.xxs)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, Spacing.section)
+    }
+}
+
+/// Allergens and dietary flags in small red type, with a warning icon so colour isn't the only signal.
+private struct DishFlagsLine: View {
+    let flagTexts: [String]
+
+    var body: some View {
+        Label {
+            Text(flagTexts.joined(separator: " · "))
+        } icon: {
+            Image(systemName: "exclamationmark.triangle.fill")
+        }
+        .font(.footnote.weight(.semibold))
+        .foregroundStyle(.journalTomato)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text("Dietary flags: \(flagTexts.formatted(.list(type: .and)))"))
+        .accessibilityIdentifier("dishFlags")
     }
 }
 

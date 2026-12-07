@@ -6,6 +6,8 @@ final class Visit {
     var id: UUID = UUID()
     var date: Date = Date.now
     var visitTypeRaw: String = VisitType.dineIn.rawValue
+    /// No longer used: restaurants are described in the visit's comments instead of a score.
+    /// Kept so journals saved before the change still open without a data migration.
     var experienceScore: Int = 0
     var note: String = ""
     var restaurant: Restaurant?
@@ -13,10 +15,9 @@ final class Visit {
     @Relationship(deleteRule: .cascade, inverse: \DishEntry.visit)
     var dishes: [DishEntry]? = []
 
-    init(date: Date, visitType: VisitType, experienceScore: Int, note: String) {
+    init(date: Date, visitType: VisitType, note: String) {
         self.date = date
         self.visitTypeRaw = visitType.rawValue
-        self.experienceScore = experienceScore
         self.note = note
     }
 

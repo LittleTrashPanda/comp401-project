@@ -19,43 +19,11 @@ struct RestaurantHeaderView: View {
                 .accessibilityAddTraits(.isHeader)
             SummaryStripView(columns: [
                 .init(value: display.visitCountText, caption: "Visits"),
-                .init(value: display.averageExperienceText, caption: "Avg. experience"),
+                .init(value: display.averageDishScoreText, caption: "Avg. dish score"),
                 .init(value: display.lastVisitedText, caption: "Last visited"),
             ])
         }
         .padding(.top, Spacing.m)
-    }
-}
-
-/// Experience chart with ≥ 2 visits and a trend badge with ≥ 3; otherwise the latest stamp.
-struct ExperienceHistorySection: View {
-    let display: RestaurantDetailDisplay
-
-    private static let minimumChartPoints = 2
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
-            HStack {
-                Text("Experience history")
-                    .font(.headline)
-                Spacer()
-                if let trend = display.trend {
-                    TrendBadgeView(trend: trend)
-                }
-            }
-            if display.experiencePoints.count >= Self.minimumChartPoints {
-                ScoreChartView(series: [.init(name: "Experience", points: display.experiencePoints, color: .journalTomato)])
-            } else {
-                HStack(spacing: Spacing.m) {
-                    if let latestExperience = display.latestExperience {
-                        ExperienceStampView(score: latestExperience)
-                    }
-                    Text("Not enough visits yet")
-                        .font(.callout)
-                        .foregroundStyle(.journalMuted)
-                }
-            }
-        }
     }
 }
 
@@ -147,7 +115,7 @@ private struct RestaurantVisitRowView: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: Spacing.s) {
-            ExperienceStampView(score: row.experienceScore, size: .compact)
+            DishAverageStampView(averageText: row.dishAverageText)
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text("\(row.date.formatted(date: .abbreviated, time: .omitted)) · \(row.visitTypeText)")
                     .font(.caption)

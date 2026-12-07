@@ -105,6 +105,24 @@ struct DishDetailViewModelTests {
         #expect(!viewModel.isFromOtherRestaurant(entry, route: DishRoute(restaurantName: "CHIPOTLE", dishName: "Burrito")))
     }
 
+    @Test func flagsAreListedOnceWithEveryoneTheyAffect() {
+        let eliza = DinerReference(id: UUID(), name: "Eliza")
+        let liam = DinerReference(id: UUID(), name: "Liam")
+        let instances = [
+            DishSnapshot(flags: [FlagSnapshot(tag: DietaryTag.containsGluten.rawValue, problemFor: [eliza]),
+                                 FlagSnapshot(tag: DietaryTag.spicy.rawValue, problemFor: [])]),
+            DishSnapshot(flags: [FlagSnapshot(tag: DietaryTag.containsGluten.rawValue, problemFor: [liam, eliza])]),
+        ]
+
+        let texts = DishDetailViewModel.flagTexts(for: instances, locale: locale)
+
+        #expect(texts == ["Contains gluten (Eliza and Liam)", "Spicy"])
+    }
+
+    @Test func dishWithoutFlagsHasNone() throws {
+        #expect(try display().flagTexts.isEmpty)
+    }
+
     @Test func unknownDishGivesNoDisplay() {
         let route = DishRoute(restaurantName: "Chipotle", dishName: "Ramen")
         #expect(DishDetailViewModel.makeDisplay(from: visits(), route: route, now: now, locale: locale) == nil)

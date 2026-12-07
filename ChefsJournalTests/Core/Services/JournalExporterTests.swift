@@ -3,7 +3,7 @@ import Testing
 @testable import ChefsJournal
 
 struct JournalExporterTests {
-    private let header = "Restaurant,Area,Date,Visit type,Experience,Dish,Taste,Price,Quantity,Would order again,Ordered by,Tags,Problem for,Visit note,Dish note"
+    private let header = "Restaurant,Area,Date,Visit type,Dish,Taste,Price,Quantity,Would order again,Ordered by,Tags,Problem for,Visit comments,Dish note"
     private let exporter = JournalExporter(locale: Locale(identifier: "en_US"), timeZone: TimeZone(identifier: "UTC")!)
     private let date = Date(timeIntervalSince1970: 1_793_923_200) // 6 Nov 2026 UTC
 
@@ -12,7 +12,7 @@ struct JournalExporterTests {
     }
 
     private func visit(note: String = "", dishes: [DishSnapshot]) -> VisitSnapshot {
-        VisitSnapshot(date: date, visitType: .dineIn, experienceScore: 5, note: note,
+        VisitSnapshot(date: date, visitType: .dineIn, note: note,
                       restaurantName: "Sakura Sushi", restaurantArea: "Downtown", dishes: dishes)
     }
 
@@ -34,13 +34,13 @@ struct JournalExporterTests {
         let rows = lines(exporter.csv(from: JournalSnapshot(visits: [visit(dishes: [roll, soup])])))
 
         #expect(rows.count == 3)
-        #expect(rows[1] == "Sakura Sushi,Downtown,2026-11-06,Dine-in,5,California Roll,7,9,8,Yes,Me,Contains shellfish; Sesame,Sesame: Eliza,,")
-        #expect(rows[2].hasPrefix("Sakura Sushi,Downtown,2026-11-06,Dine-in,5,Miso Soup,6,6,6,No,,,,"))
+        #expect(rows[1] == "Sakura Sushi,Downtown,2026-11-06,Dine-in,California Roll,7,9,8,Yes,Me,Contains shellfish; Sesame,Sesame: Eliza,,")
+        #expect(rows[2].hasPrefix("Sakura Sushi,Downtown,2026-11-06,Dine-in,Miso Soup,6,6,6,No,,,,"))
     }
 
     @Test func visitWithoutDishesFillsEveryDishColumnBlank() {
         let rows = lines(exporter.csv(from: JournalSnapshot(visits: [visit(note: "Closed early", dishes: [])])))
-        #expect(rows[1] == "Sakura Sushi,Downtown,2026-11-06,Dine-in,5,,,,,,,,,Closed early,")
+        #expect(rows[1] == "Sakura Sushi,Downtown,2026-11-06,Dine-in,,,,,,,,,Closed early,")
     }
 
     @Test func noteWithCommaQuoteAndNewlineIsQuoted() {

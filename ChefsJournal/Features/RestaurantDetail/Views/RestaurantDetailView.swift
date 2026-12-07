@@ -23,7 +23,6 @@ struct RestaurantDetailView: View {
                     onDirections: { location in viewModel.showDirections(to: location) },
                     onPick: { viewModel.beginPickingLocation(current: display.location) }
                 )
-                ExperienceHistorySection(display: display)
                 RestaurantDishesSection(restaurantName: display.name, dishes: display.dishes,
                                         chips: display.filterChips, selection: $viewModel.dishFilter)
                 RestaurantVisitsSection(rows: display.visits) { row in

@@ -6,12 +6,9 @@ struct RestaurantDetailDisplay {
     let area: String
     let location: RestaurantLocation?
     let visitCountText: String
-    let averageExperienceText: String
+    /// Every dish at the restaurant, each dish's own average averaged, e.g. "7.8"; "—" with no dishes.
+    let averageDishScoreText: String
     let lastVisitedText: String
-    let latestExperience: Int?
-    /// Experience scores oldest first, for the chart.
-    let experiencePoints: [ScoreChartView.Point]
-    let trend: Trend?
     let headsUpLines: [String]
     let filterChips: [DishFilterChip]
     let dishes: [RestaurantDishRow]
@@ -33,7 +30,9 @@ struct RestaurantVisitRow: Identifiable {
     let id: UUID
     let date: Date
     let visitTypeText: String
-    let experienceScore: Int
+    /// The visit's dish average, e.g. "7.3"; nil when no dishes were logged.
+    let dishAverageText: String?
+    /// The visit's comments about the restaurant.
     let note: String
     let dishNames: String
 }

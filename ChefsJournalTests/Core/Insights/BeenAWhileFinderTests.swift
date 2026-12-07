@@ -14,11 +14,13 @@ struct BeenAWhileFinderTests {
         calendar.date(from: DateComponents(year: 2026, month: 12, day: 5, hour: 12)) ?? .now
     }
 
+    /// One visit per score, each with a dish scoring that number for taste, price and quantity.
     private func restaurant(_ name: String, scores: [Int], lastVisitDaysAgo: Int) -> RestaurantSnapshot {
         let id = UUID()
         let visits = scores.enumerated().map { index, score in
             VisitSnapshot(date: now.addingTimeInterval(-86_400 * Double(lastVisitDaysAgo + (scores.count - 1 - index) * 10)),
-                          experienceScore: score, restaurantID: id, restaurantName: name)
+                          restaurantID: id, restaurantName: name,
+                          dishes: [DishSnapshot(tasteScore: score, priceScore: score, quantityScore: score)])
         }
         return RestaurantSnapshot(id: id, name: name, visits: visits)
     }

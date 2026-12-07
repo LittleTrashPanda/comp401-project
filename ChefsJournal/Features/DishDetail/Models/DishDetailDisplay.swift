@@ -8,6 +8,8 @@ struct DishDetailDisplay: Equatable {
     let averagePriceText: String
     let averageQuantityText: String
     let lastOrderedText: String
+    /// Allergens and other dietary flags marked on any entry, e.g. "Contains gluten (Eliza)". Empty when none.
+    let flagTexts: [String]
     /// Every time the dish was ordered, newest first.
     let entries: [DishEntryDisplay]
     /// The same dish at every restaurant, for the Compare table.

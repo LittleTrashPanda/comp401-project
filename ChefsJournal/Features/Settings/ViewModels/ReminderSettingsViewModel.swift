@@ -69,7 +69,7 @@ final class ReminderSettingsViewModel: ObservableObject {
             let summary = RestaurantStatsCalculator.summary(for: (restaurant.visits ?? []).map(VisitSnapshot.init))
             let reminder = BeenAWhileReminder(
                 id: ReminderScheduler.testReminderID, restaurantID: restaurant.id, restaurantName: restaurant.name,
-                averageExperience: summary.averageExperience ?? 0, lastVisited: summary.lastVisited ?? now, fireDate: now
+                averageScore: summary.averageDishScore ?? 0, lastVisited: summary.lastVisited ?? now, fireDate: now
             )
             try await reminders.sendTestReminder(ScheduledReminder(reminder), after: Self.testReminderDelay)
             testReminderStatus = String(localized: "A reminder for \(restaurant.name) will arrive in 10 seconds.")

@@ -59,7 +59,7 @@ final class JournalStore: JournalStoreProtocol {
     func saveNewVisit(_ draft: VisitDraft) throws -> Visit {
         guard draft.isComplete else { throw JournalStoreError.invalidDraft }
         let restaurant = try findOrCreateRestaurant(for: draft)
-        let visit = Visit(date: draft.date, visitType: draft.visitType, experienceScore: draft.experienceScore, note: draft.note.trimmed)
+        let visit = Visit(date: draft.date, visitType: draft.visitType, note: draft.note.trimmed)
         modelContext.insert(visit)
         visit.restaurant = restaurant
         for (position, dishDraft) in draft.dishes.enumerated() {
@@ -70,10 +70,9 @@ final class JournalStore: JournalStoreProtocol {
     }
 
     func updateVisit(_ visit: Visit, with draft: VisitDraft) throws {
-        guard draft.hasValidDetails, draft.hasCompleteDishes else { throw JournalStoreError.invalidDraft }
+        guard draft.hasCompleteDishes else { throw JournalStoreError.invalidDraft }
         visit.date = draft.date
         visit.visitType = draft.visitType
-        visit.experienceScore = draft.experienceScore
         visit.note = draft.note.trimmed
         if let restaurant = visit.restaurant, !draft.restaurantArea.trimmed.isEmpty {
             restaurant.area = draft.restaurantArea.trimmed

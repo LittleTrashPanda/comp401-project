@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Step 2: area (new restaurants only), date, visit type, experience score and note.
+/// Step 2: area (new restaurants only), date, visit type and comments about the restaurant.
 struct VisitDetailsStep: View {
     @ObservedObject var viewModel: NewVisitViewModel
 
@@ -26,9 +26,8 @@ struct VisitDetailsStep: View {
                 }
             }
             .pickerStyle(.segmented)
-            ScoreSliderView(title: "Restaurant experience", score: $viewModel.draft.experienceScore,
-                            tint: .journalTomato, accessibilityIdentifier: "experienceSlider")
-            JournalTextField(title: "What should future you remember?", text: $viewModel.draft.note, isMultiline: true)
+            JournalTextField(title: "Comments about the restaurant (optional)", text: $viewModel.draft.note,
+                             isMultiline: true, accessibilityIdentifier: "visitCommentsField")
         }
     }
 }

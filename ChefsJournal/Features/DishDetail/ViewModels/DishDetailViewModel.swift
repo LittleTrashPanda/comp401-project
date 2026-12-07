@@ -46,10 +46,27 @@ final class DishDetailViewModel: ObservableObject {
             averagePriceText: ScoreFormatting.average(averagePrice, locale: locale),
             averageQuantityText: ScoreFormatting.average(averageQuantity, locale: locale),
             lastOrderedText: latest.date.lastVisitedDescription(relativeTo: now).string(in: locale),
+            flagTexts: flagTexts(for: instances, locale: locale),
             entries: instances.map(entryDisplay(for:)),
             comparison: DishComparison.rows(for: route.dishName, currentRestaurantName: latest.restaurantName,
                                             dishes: allDishes)
         )
+    }
+
+    /// Each flag once across every entry, with everyone it was marked a problem for.
+    static func flagTexts(for instances: [DishSnapshot], locale: Locale = .autoupdatingCurrent) -> [String] {
+        let flags = instances.flatMap(\.flags)
+        let dinersByTag = Dictionary(grouping: flags, by: \.tag).mapValues { sameTag in
+            Set(sameTag.flatMap(\.problemFor).map(\.name)).sorted()
+        }
+        return dinersByTag
+            .map { tag, diners in
+                let title = DietaryTag.title(for: tag, locale: locale)
+                guard !diners.isEmpty else { return title }
+                let names = diners.formatted(.list(type: .and).locale(locale))
+                return String(localized: "\(title) (\(names))", locale: locale)
+            }
+            .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
     }
 
     private static func entryDisplay(for dish: DishSnapshot) -> DishEntryDisplay {

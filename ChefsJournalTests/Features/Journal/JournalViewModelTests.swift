@@ -63,7 +63,7 @@ struct JournalViewModelTests {
     @Test func reminderTextNamesTheRestaurantAndAverage() {
         let lastVisited = Date(timeIntervalSince1970: 1_800_000_000)
         let reminder = BeenAWhileReminder(id: "x", restaurantID: UUID(), restaurantName: "Hearthside Steakhouse",
-                                          averageExperience: 8.6, lastVisited: lastVisited,
+                                          averageScore: 8.6, lastVisited: lastVisited,
                                           fireDate: lastVisited.addingTimeInterval(86_400 * 21))
 
         let scheduled = ScheduledReminder(reminder)

@@ -70,7 +70,7 @@ final class NewVisitViewModel: ObservableObject {
     var canAdvance: Bool {
         switch currentStep {
         case .restaurant: draft.hasRestaurant
-        case .details: draft.hasValidDetails
+        case .details: true
         case .dishes: draft.hasCompleteDishes
         }
     }
