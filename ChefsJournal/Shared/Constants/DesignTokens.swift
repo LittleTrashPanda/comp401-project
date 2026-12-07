@@ -76,6 +76,8 @@ enum Sizing {
     static let scoreStamp: CGFloat = 55
     static let visitRowPhoto: CGFloat = 52
     static let dishRowPhoto: CGFloat = 64
+    /// Decode size for the dish gallery's floating tiles.
+    static let galleryTile: CGFloat = 128
     static let newLogPressedOffset: CGFloat = 4
     static let disabledOpacity: Double = 0.4
     static let softFillOpacity: Double = 0.12
