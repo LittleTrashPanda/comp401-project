@@ -18,6 +18,8 @@ protocol JournalStoreProtocol: DinerStoreProtocol {
     @discardableResult func saveNewVisit(_ draft: VisitDraft) throws -> Visit
     func updateVisit(_ visit: Visit, with draft: VisitDraft) throws
     func deleteVisit(_ visit: Visit) throws
+    /// Deletes the restaurant with every visit and dish entry logged there. Other locations are untouched.
+    func deleteRestaurant(_ restaurant: Restaurant) throws
     func updateLocation(_ location: RestaurantLocation?, for restaurant: Restaurant) throws
     func updateDish(_ dish: DishEntry, with draft: DishDraft) throws
     func deleteDish(_ dish: DishEntry) throws
@@ -78,6 +80,12 @@ final class JournalStore: JournalStoreProtocol {
             restaurant.area = draft.restaurantArea.trimmed
         }
         try syncDishes(of: visit, with: draft.dishes)
+        try save()
+    }
+
+    func deleteRestaurant(_ restaurant: Restaurant) throws {
+        // Visits, their dishes and those dishes' flags go with it through the cascade delete rules.
+        modelContext.delete(restaurant)
         try save()
     }
 

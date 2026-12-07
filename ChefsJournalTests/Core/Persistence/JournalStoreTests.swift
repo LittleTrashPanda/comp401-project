@@ -124,6 +124,38 @@ struct JournalStoreTests {
 }
 
 @MainActor
+struct JournalStoreRestaurantDeletionTests {
+    @Test func deletingRestaurantRemovesItsVisitsDishesAndFlags() throws {
+        let journal = try TestJournal()
+        let flagged = DishDraft(name: "Calzone", tasteScore: 7, priceScore: 6, quantityScore: 5,
+                                flags: [DietaryFlagDraft(tag: DietaryTag.containsGluten.rawValue)])
+        let visit = try journal.store.saveNewVisit(Fixtures.visit(at: "Bella Italia", dishes: [flagged, Fixtures.dish()]))
+        try journal.store.saveNewVisit(Fixtures.visit(at: "Bella Italia"))
+        let restaurant = try #require(visit.restaurant)
+
+        try journal.store.deleteRestaurant(restaurant)
+
+        #expect(try journal.count(Restaurant.self) == 0)
+        #expect(try journal.count(Visit.self) == 0)
+        #expect(try journal.count(DishEntry.self) == 0)
+        #expect(try journal.count(DietaryFlag.self) == 0)
+    }
+
+    @Test func deletingOneLocationKeepsTheOthers() throws {
+        let journal = try TestJournal()
+        let butler = try journal.store.saveNewVisit(Fixtures.visit(at: "Chipotle", area: "Butler"))
+        try journal.store.saveNewVisit(Fixtures.visit(at: "Chipotle", area: "Washington"))
+
+        try journal.store.deleteRestaurant(try #require(butler.restaurant))
+
+        let remaining = try journal.context.fetch(FetchDescriptor<Restaurant>())
+        #expect(remaining.map(\.area) == ["Washington"])
+        #expect(try journal.count(Visit.self) == 1)
+        #expect(try journal.count(DishEntry.self) == 1)
+    }
+}
+
+@MainActor
 struct JournalStoreUpdateTests {
     @Test func updateVisitChangesCommentsAndKeepsDishes() throws {
         let journal = try TestJournal()

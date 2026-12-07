@@ -90,4 +90,49 @@ final class BrowseUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Tokyo House"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.buttons.matching(identifier: "dishEntryRow").count, 1)
     }
+
+    @MainActor
+    func testDeletingRestaurantRemovesItFromTheJournal() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTesting", "-seedSampleData"]
+        app.launch()
+
+        let bellaRows = app.buttons.matching(identifier: "journalVisitRow")
+            .matching(NSPredicate(format: "label CONTAINS 'Bella Italia'"))
+        XCTAssertTrue(bellaRows.firstMatch.waitForExistence(timeout: 5))
+        bellaRows.firstMatch.tap()
+
+        let deleteButton = app.buttons["deleteRestaurantButton"]
+        while !deleteButton.isHittable { app.swipeUp() }
+        deleteButton.tap()
+        XCTAssertTrue(app.alerts["Delete Bella Italia – Midtown?"].waitForExistence(timeout: 5))
+        app.alerts.buttons["Delete Restaurant and Dishes"].tap()
+
+        XCTAssertTrue(app.buttons["newLogButton"].waitForExistence(timeout: 5))
+        XCTAssertEqual(bellaRows.count, 0)
+    }
+
+    @MainActor
+    func testJournalRowOpensThatVisitAndOtherVisitsCanBeViewed() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTesting", "-seedSampleData"]
+        app.launch()
+
+        // The latest Bella Italia visit had Carbonara, Calzone and Tiramisu.
+        let bellaRow = app.buttons.matching(identifier: "journalVisitRow")
+            .matching(NSPredicate(format: "label CONTAINS 'Bella Italia'")).firstMatch
+        XCTAssertTrue(bellaRow.waitForExistence(timeout: 5))
+        bellaRow.tap()
+        XCTAssertTrue(app.staticTexts["Dishes this visit"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Calzone"].exists)
+
+        // The third visit in the list only had Carbonara.
+        let visitRows = app.buttons.matching(identifier: "visitRow")
+        while !visitRows.element(boundBy: 2).isHittable { app.swipeUp() }
+        XCTAssertTrue(visitRows.firstMatch.label.contains("Viewing"))
+        visitRows.element(boundBy: 2).tap()
+
+        XCTAssertTrue(app.staticTexts["Spaghetti Carbonara"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["Calzone"].exists)
+    }
 }

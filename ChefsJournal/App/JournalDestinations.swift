@@ -5,14 +5,15 @@ extension View {
     func journalDestinations(store: any JournalStoreProtocol) -> some View {
         self
             .navigationDestination(for: RestaurantRoute.self) { route in
-                RestaurantDetailView(store: store, restaurantID: route.id)
+                RestaurantDetailView(store: store, restaurantID: route.id, visitID: route.visitID)
             }
             .navigationDestination(for: DishRoute.self) { route in
                 DishDetailView(store: store, route: route)
             }
             .navigationDestination(for: HistoryRoute.self) { route in
                 switch route {
-                case let .restaurant(restaurant): RestaurantDetailView(store: store, restaurantID: restaurant.id)
+                case let .restaurant(restaurant):
+                    RestaurantDetailView(store: store, restaurantID: restaurant.id, visitID: restaurant.visitID)
                 case let .dish(dish): DishDetailView(store: store, route: dish)
                 }
             }

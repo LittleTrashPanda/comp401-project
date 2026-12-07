@@ -27,16 +27,18 @@ struct RestaurantHeaderView: View {
     }
 }
 
-/// "Dishes — Best first": the latest instance of each dish.
+/// The dishes from the visit being viewed, best first, headed with that visit's date.
 struct RestaurantDishesSection: View {
     let restaurantName: String
+    let visitDateText: String
+    let visitHasNoDishes: Bool
     let dishes: [RestaurantDishRow]
     let chips: [DishFilterChip]
     @Binding var selection: RestaurantDishFilter
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SectionHeading(title: "Dishes", detail: "Best first")
+            SectionHeading(title: "Dishes this visit", detail: "\(visitDateText)")
             if chips.count > 1 {
                 ScrollView(.horizontal) {
                     HStack(spacing: Spacing.xs) {
@@ -49,7 +51,7 @@ struct RestaurantDishesSection: View {
                 .padding(.bottom, Spacing.xs)
             }
             if dishes.isEmpty {
-                Text("No dishes match this filter.")
+                Text(visitHasNoDishes ? "No dishes are logged for this visit." : "No dishes match this filter.")
                     .font(.callout)
                     .foregroundStyle(.journalMuted)
                     .padding(.vertical, Spacing.s)
@@ -90,20 +92,27 @@ private struct RestaurantDishRowView: View {
     }
 }
 
-/// Every visit, newest first. Tapping a visit offers edit or delete.
+/// "Previous visits": the visit being viewed first, then the rest newest first.
+/// Tapping a visit shows its dishes; each row's menu edits or deletes it.
 struct RestaurantVisitsSection: View {
     let rows: [RestaurantVisitRow]
     let onSelect: (RestaurantVisitRow) -> Void
+    let onEdit: (RestaurantVisitRow) -> Void
+    let onDelete: (RestaurantVisitRow) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SectionHeading(title: "Visits", detail: "Tap to edit or delete")
+            SectionHeading(title: "Previous visits", detail: "Tap to view its dishes")
             ForEach(rows) { row in
-                Button { onSelect(row) } label: {
-                    RestaurantVisitRowView(row: row)
+                HStack(alignment: .top, spacing: Spacing.xs) {
+                    Button { onSelect(row) } label: {
+                        RestaurantVisitRowView(row: row)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("visitRow")
+                    .accessibilityHint(Text("Shows this visit's dishes"))
+                    VisitActionsMenu(onEdit: { onEdit(row) }, onDelete: { onDelete(row) })
                 }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("visitRow")
                 Divider().overlay(.journalRule)
             }
         }
@@ -117,6 +126,13 @@ private struct RestaurantVisitRowView: View {
         HStack(alignment: .top, spacing: Spacing.s) {
             DishAverageStampView(averageText: row.dishAverageText)
             VStack(alignment: .leading, spacing: Spacing.xxs) {
+                if row.isCurrent {
+                    Text("Viewing")
+                        .font(.journalEyebrow)
+                        .textCase(.uppercase)
+                        .tracking(Typography.eyebrowTracking)
+                        .foregroundStyle(.journalCobalt)
+                }
                 Text("\(row.date.formatted(date: .abbreviated, time: .omitted)) · \(row.visitTypeText)")
                     .font(.caption)
                     .foregroundStyle(.journalMuted)
@@ -135,6 +151,27 @@ private struct RestaurantVisitRowView: View {
         }
         .padding(.vertical, Spacing.s)
         .contentShape(.rect)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The "⋯" on each visit: Edit Visit and Delete Visit.
+private struct VisitActionsMenu: View {
+    let onEdit: () -> Void
+    let onDelete: () -> Void
+
+    var body: some View {
+        Menu {
+            Button("Edit Visit", systemImage: "pencil", action: onEdit)
+            Button("Delete Visit", systemImage: "trash", role: .destructive, action: onDelete)
+        } label: {
+            Image(systemName: "ellipsis.circle")
+                .font(.title3)
+                .foregroundStyle(.journalMuted)
+                .frame(width: Sizing.minimumTapTarget, height: Sizing.minimumTapTarget)
+        }
+        .accessibilityLabel(Text("Visit options"))
+        .accessibilityIdentifier("visitOptions")
     }
 }
 

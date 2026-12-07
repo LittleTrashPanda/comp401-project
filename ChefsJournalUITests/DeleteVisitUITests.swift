@@ -15,9 +15,9 @@ final class DeleteVisitUITests: XCTestCase {
         XCTAssertTrue(sakuraRow.waitForExistence(timeout: 5))
         sakuraRow.tap()
 
-        let visitRow = app.buttons["visitRow"].firstMatch
-        XCTAssertTrue(visitRow.waitForExistence(timeout: 5))
-        visitRow.tap()
+        let visitOptions = app.buttons["visitOptions"].firstMatch
+        XCTAssertTrue(visitOptions.waitForExistence(timeout: 5))
+        visitOptions.tap()
         app.buttons["Delete Visit"].firstMatch.tap()
         let confirm = app.alerts.buttons["Delete"]
         XCTAssertTrue(confirm.waitForExistence(timeout: 5))
