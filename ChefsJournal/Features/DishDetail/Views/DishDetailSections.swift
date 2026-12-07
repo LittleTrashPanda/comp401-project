@@ -1,3 +1,4 @@
+import os
 import SwiftUI
 
 // MARK: - Title
@@ -45,104 +46,198 @@ private struct DishFlagsLine: View {
 
 // MARK: - Gallery
 
-/// Every photo of the dish, newest first, with arrows to step through them.
-/// The caption names the location each photo was taken at.
+/// Every photo of the dish as small tiles in a fixed area. They start in a grid, then drift around,
+/// bouncing off the area's edges and passing behind one another. "Stop animation" settles them back
+/// into the grid. Tapping a photo grows it to fill the area and pauses everything until it's tapped again.
 struct DishPhotoGallery: View {
     let entries: [DishEntryDisplay]
     let photoData: (UUID) -> Data?
 
-    @State private var selection: UUID?
+    @State private var areaWidth: CGFloat = 0
+    @State private var isFloating = true
+    @State private var clock = FloatingClock()
+    @State private var expandedID: UUID?
+    /// Decoded once per photo: the tiles move every frame, so they mustn't reload photos as they go.
+    @State private var thumbnails: [UUID: CGImage] = [:]
+    @Namespace private var photoSpace
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.displayScale) private var displayScale
+
+    private var layout: FloatingPhotoLayout {
+        FloatingPhotoLayout(areaWidth: areaWidth, photoCount: entries.count, spacing: Spacing.xs,
+                            minimumAspectRatio: Sizing.heroAspectRatio)
+    }
+
+    private var expandedEntry: DishEntryDisplay? {
+        entries.first { $0.id == expandedID }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
-            TabView(selection: $selection) {
-                ForEach(entries) { entry in
-                    PhotoThumbnailView(photoData: photoData(entry.id), placeholderText: "", shape: .hero,
-                                       side: Sizing.heroPhotoSide)
-                        .tag(Optional(entry.id))
+            area
+            footer
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { areaWidth = $0 }
+        .task(id: entries.map(\.id)) { await loadThumbnails() }
+        .onAppear(perform: startOnAppear)
+        // A photo that's deleted while enlarged falls back to the tiles.
+        .onChange(of: entries.map(\.id)) { _, ids in
+            if let expandedID, !ids.contains(expandedID) { collapse() }
+        }
+    }
+
+    private var area: some View {
+        let layout = layout
+        return TimelineView(.animation(paused: !clock.isRunning)) { context in
+            let elapsed = clock.elapsed(at: context.date)
+            ZStack(alignment: .topLeading) {
+                ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
+                    if entry.id != expandedID {
+                        let origin = isFloating ? layout.floatingOrigin(of: index, elapsed: elapsed) : layout.gridOrigin(of: index)
+                        tile(entry)
+                            .frame(width: layout.tileSide, height: layout.tileSide)
+                            .matchedGeometryEffect(id: entry.id, in: photoSpace)
+                            .position(x: origin.x + layout.tileSide / 2, y: origin.y + layout.tileSide / 2)
+                    }
+                }
+                if let expanded = expandedEntry {
+                    expandedPhoto(expanded)
+                        .frame(width: layout.areaWidth, height: layout.areaHeight)
+                        .matchedGeometryEffect(id: expanded.id, in: photoSpace)
+                        .position(x: layout.areaWidth / 2, y: layout.areaHeight / 2)
+                        .zIndex(1)
                 }
             }
-            .tabViewStyle(.page(indexDisplayMode: .never))
-            .aspectRatio(Sizing.heroAspectRatio, contentMode: .fit)
-            .overlay { if entries.count > 1 { arrows } }
-            caption
+            .frame(width: layout.areaWidth, height: layout.areaHeight, alignment: .topLeading)
         }
-        .onAppear { if selection == nil { selection = entries.first?.id } }
-        .onChange(of: entries.map(\.id)) { _, ids in
-            if let selection, ids.contains(selection) { return }
-            selection = ids.first
-        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(height: layout.areaHeight)
+        // Shows the edges the photos bounce off.
+        .background(.journalSurface, in: .rect(cornerRadius: Radius.small))
+        .overlay(RoundedRectangle(cornerRadius: Radius.small).strokeBorder(.journalRule, lineWidth: Sizing.hairline))
     }
 
-    private var currentIndex: Int {
-        entries.firstIndex { $0.id == selection } ?? 0
+    private func tile(_ entry: DishEntryDisplay) -> some View {
+        Button { expand(entry.id) } label: {
+            FloatingTileImage(image: thumbnails[entry.id])
+                .equatable()
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Photo from \(entry.placeTitle), \(entry.date.formatted(date: .abbreviated, time: .omitted))"))
+        .accessibilityHint(Text("Enlarges the photo"))
+        .accessibilityIdentifier("dishPhotoTile")
     }
 
-    private var arrows: some View {
-        HStack {
-            GalleryArrowButton(direction: .previous, isEnabled: currentIndex > 0) { step(by: -1) }
-            Spacer()
-            GalleryArrowButton(direction: .next, isEnabled: currentIndex < entries.count - 1) { step(by: 1) }
+    private func expandedPhoto(_ entry: DishEntryDisplay) -> some View {
+        Button(action: collapse) {
+            PhotoThumbnailView(photoData: photoData(entry.id), placeholderText: "", shape: .hero, side: Sizing.heroPhotoSide)
         }
-        .padding(.horizontal, Spacing.xs)
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Photo from \(entry.placeTitle), \(entry.date.formatted(date: .abbreviated, time: .omitted))"))
+        .accessibilityHint(Text("Shrinks the photo back"))
+        .accessibilityIdentifier("dishPhotoExpanded")
     }
 
     @ViewBuilder
-    private var caption: some View {
-        if entries.indices.contains(currentIndex) {
-            let entry = entries[currentIndex]
-            HStack(alignment: .firstTextBaseline) {
+    private var footer: some View {
+        HStack(alignment: .firstTextBaseline) {
+            if let expanded = expandedEntry {
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
-                    Text(entry.placeTitle)
+                    Text(expanded.placeTitle)
                         .font(.journalEyebrow)
                         .textCase(.uppercase)
                         .tracking(Typography.eyebrowTracking)
                         .foregroundStyle(.journalMuted)
-                    Text(entry.date, format: .dateTime.day().month(.wide).year())
+                    Text(expanded.date, format: .dateTime.day().month(.wide).year())
                         .font(.footnote)
                         .foregroundStyle(.journalMuted)
                 }
-                Spacer()
-                if entries.count > 1 {
-                    Text("\(currentIndex + 1) of \(entries.count)")
-                        .font(.caption.monospacedDigit())
-                        .foregroundStyle(.journalMuted)
-                }
+                .accessibilityElement(children: .combine)
+            } else {
+                Text("Tap a photo to enlarge it")
+                    .font(.caption)
+                    .foregroundStyle(.journalMuted)
             }
-            .accessibilityElement(children: .combine)
+            Spacer()
+            Button(isFloating ? "Stop animation" : "Start animation",
+                   systemImage: isFloating ? "pause.circle" : "play.circle", action: toggleFloating)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.journalCobalt)
+                .accessibilityIdentifier("photoAnimationToggle")
         }
     }
 
-    private func step(by offset: Int) {
-        let target = currentIndex + offset
-        guard entries.indices.contains(target) else { return }
-        withAnimation(.snappy) { selection = entries[target].id }
+    // MARK: Actions
+
+    /// Floating starts straight away, unless Reduce Motion is on.
+    private func startOnAppear() {
+        guard !reduceMotion else {
+            isFloating = false
+            return
+        }
+        if isFloating, expandedID == nil { clock.resume(at: .now) }
+    }
+
+    private func toggleFloating() {
+        if isFloating {
+            // Glide back into the grid.
+            withAnimation(reduceMotion ? nil : .snappy) { isFloating = false }
+            clock.reset()
+        } else {
+            // The grid is where floating begins, so starting again is seamless.
+            isFloating = true
+            clock.reset()
+            if expandedID == nil { clock.resume(at: .now) }
+        }
+    }
+
+    private func expand(_ id: UUID) {
+        clock.pause(at: .now)
+        withAnimation(reduceMotion ? nil : .snappy) { expandedID = id }
+    }
+
+    private func collapse() {
+        withAnimation(reduceMotion ? nil : .snappy) { expandedID = nil }
+        if isFloating { clock.resume(at: .now) }
+    }
+
+    private func loadThumbnails() async {
+        for entry in entries where thumbnails[entry.id] == nil {
+            guard let data = photoData(entry.id) else { continue }
+            do {
+                thumbnails[entry.id] = try await PhotoProcessor().thumbnail(from: data, pointSize: Sizing.galleryTile,
+                                                                            scale: displayScale)
+            } catch {
+                Logger.photos.error("Gallery thumbnail failed: \(error.localizedDescription, privacy: .public)")
+            }
+        }
     }
 }
 
-private struct GalleryArrowButton: View {
-    enum Direction {
-        case previous
-        case next
-    }
+/// A tile's already-decoded image, so moving tiles never decode photos. Equatable by image identity
+/// so a tile only redraws when its picture changes, not on every frame of the animation.
+private struct FloatingTileImage: View, @MainActor Equatable {
+    let image: CGImage?
 
-    let direction: Direction
-    let isEnabled: Bool
-    let action: () -> Void
+    @Environment(\.displayScale) private var displayScale
 
     var body: some View {
-        Button(action: action) {
-            Image(systemName: direction == .previous ? "chevron.left" : "chevron.right")
-                .font(.body.weight(.semibold))
-                .foregroundStyle(.journalCobalt)
-                .frame(width: Sizing.minimumTapTarget, height: Sizing.minimumTapTarget)
-                .background(.journalSurface, in: .circle)
-                .overlay(Circle().strokeBorder(.journalRule, lineWidth: Sizing.hairline))
+        Group {
+            if let image {
+                Image(decorative: image, scale: displayScale)
+                    .resizable()
+                    .scaledToFill()
+            } else {
+                Rectangle().fill(.journalCobaltSoft)
+            }
         }
-        .buttonStyle(.plain)
-        .disabled(!isEnabled)
-        .opacity(isEnabled ? 1 : 0)
-        .accessibilityLabel(Text(direction == .previous ? "Previous photo" : "Next photo"))
+        .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
+        .clipShape(.rect(cornerRadius: Radius.small))
+        .contentShape(.rect)
+    }
+
+    static func == (lhs: FloatingTileImage, rhs: FloatingTileImage) -> Bool {
+        lhs.image === rhs.image
     }
 }
 

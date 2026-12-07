@@ -8,6 +8,8 @@ struct PhotoThumbnailView: View {
         /// Softly rounded corners, so a photo reads as food rather than a profile picture.
         case square
         case arched
+        /// Fills the proposed size with softly rounded corners, for grids; `side` only sets the decode size.
+        case tile
         /// Fills the proposed width; `side` only sets the decode size.
         case hero
     }
@@ -22,7 +24,10 @@ struct PhotoThumbnailView: View {
 
     var body: some View {
         content
-            .frame(width: shape == .hero ? nil : side, height: shape == .hero ? nil : side)
+            .frame(width: fillsProposedSize ? nil : side, height: fillsProposedSize ? nil : side)
+            // A filled photo is wider or taller than its space; sizing to the space lets the clip crop the excess.
+            .frame(minWidth: fillsProposedSize ? 0 : nil, maxWidth: fillsProposedSize ? .infinity : nil,
+                   minHeight: fillsProposedSize ? 0 : nil, maxHeight: fillsProposedSize ? .infinity : nil)
             .clipShape(clipShape)
             .accessibilityHidden(true)
             .task(id: photoData) {
@@ -47,12 +52,16 @@ struct PhotoThumbnailView: View {
         }
     }
 
+    private var fillsProposedSize: Bool {
+        shape == .hero || shape == .tile
+    }
+
     private var clipShape: some SwiftUI.Shape {
         switch shape {
         case .circle:
             UnevenRoundedRectangle(cornerRadii: .init(topLeading: side / 2, bottomLeading: side / 2,
                                                       bottomTrailing: side / 2, topTrailing: side / 2))
-        case .square:
+        case .square, .tile:
             UnevenRoundedRectangle(cornerRadii: .init(topLeading: Radius.small, bottomLeading: Radius.small,
                                                       bottomTrailing: Radius.small, topTrailing: Radius.small))
         case .arched:

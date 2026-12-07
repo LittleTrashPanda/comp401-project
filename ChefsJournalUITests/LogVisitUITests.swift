@@ -26,7 +26,9 @@ final class LogVisitUITests: XCTestCase {
         let dishName = app.textFields["dishNameField"]
         XCTAssertTrue(dishName.waitForExistence(timeout: 5))
         dishName.tap()
-        dishName.typeText("California Roll")
+        // Return dismisses the keyboard; on small screens it otherwise covers the sliders below,
+        // and adjusting them would tap keyboard keys instead.
+        dishName.typeText("California Roll\n")
         app.sliders["tasteSlider"].adjust(toNormalizedSliderPosition: 0.7)
         app.sliders["priceSlider"].adjust(toNormalizedSliderPosition: 0.9)
         app.sliders["quantitySlider"].adjust(toNormalizedSliderPosition: 0.6)
