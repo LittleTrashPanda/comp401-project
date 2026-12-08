@@ -62,7 +62,7 @@ struct ChooseRestaurantStep: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .foregroundStyle(.journalCobalt)
+        .foregroundStyle(.journalUmber)
         .accessibilityIdentifier("addRestaurantButton")
     }
 }

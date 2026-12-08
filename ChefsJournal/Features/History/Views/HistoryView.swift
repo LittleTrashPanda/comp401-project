@@ -13,9 +13,6 @@ struct HistoryView: View {
             HistoryContent(viewModel: viewModel)
                 .background(.journalPaper)
                 .navigationTitle("Search")
-                // Always shown, rather than hidden until the list is pulled down.
-                .searchable(text: $viewModel.filter.searchText, placement: .navigationBarDrawer(displayMode: .always),
-                            prompt: "Restaurant or dish")
                 .sheet(isPresented: $viewModel.isShowingFilters) {
                     HistoryFiltersSheet(viewModel: viewModel)
                 }
@@ -39,12 +36,12 @@ private struct HistoryContent: View {
     var body: some View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: Spacing.xs) {
+                JournalSearchField(prompt: "Restaurant or dish", text: $viewModel.filter.searchText,
+                                   accessibilityIdentifier: "historySearchField")
                 FiltersButton(viewModel: viewModel)
-                Picker("Show", selection: $viewModel.filter.segment) {
-                    Text("Restaurants").tag(HistoryFilter.Segment.restaurants)
-                    Text("Dishes").tag(HistoryFilter.Segment.dishes)
-                }
-                .pickerStyle(.segmented)
+                JournalSegmentedControl(title: "Show", selection: $viewModel.filter.segment, segments: [
+                    .init(value: .restaurants, title: "Restaurants"), .init(value: .dishes, title: "Dishes"),
+                ])
             }
             .padding(.horizontal, Spacing.gutter)
             .padding(.bottom, Spacing.xs)
@@ -72,7 +69,7 @@ private struct FiltersButton: View {
                       ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
             }
             .font(.journalEyebrow)
-            .foregroundStyle(.journalCobalt)
+            .foregroundStyle(.journalUmber)
             .frame(minHeight: Sizing.minimumTapTarget)
             .contentShape(.rect)
         }
@@ -150,7 +147,7 @@ private struct HistoryRow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             Text(viewModel.averageText(for: result))
                 .font(.journalScore)
-                .foregroundStyle(.journalCobalt)
+                .foregroundStyle(.journalUmber)
                 .accessibilityLabel(Text("Average \(viewModel.averageText(for: result))"))
         }
         .padding(.vertical, Spacing.xxs)
@@ -168,12 +165,9 @@ private struct HistoryPreviewHost: View {
     }
 
     var body: some View {
-        TabView {
-            Tab("Search", systemImage: "magnifyingglass") {
-                HistoryView(store: JournalStore(modelContext: container.mainContext))
-            }
-        }
-        .tint(.journalCobalt)
+        HistoryView(store: JournalStore(modelContext: container.mainContext))
+            .tint(.journalUmber)
+            .toggleStyle(JournalToggleStyle())
         .modelContainer(container)
     }
 }

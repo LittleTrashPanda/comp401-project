@@ -37,7 +37,7 @@ private struct DishFlagsLine: View {
             Image(systemName: "exclamationmark.triangle.fill")
         }
         .font(.footnote.weight(.semibold))
-        .foregroundStyle(.journalTomato)
+        .foregroundStyle(.journalTerracotta)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text("Dietary flags: \(flagTexts.formatted(.list(type: .and)))"))
         .accessibilityIdentifier("dishFlags")
@@ -167,7 +167,7 @@ struct DishPhotoGallery: View {
             Button(isFloating ? "Stop animation" : "Start animation",
                    systemImage: isFloating ? "pause.circle" : "play.circle", action: toggleFloating)
                 .font(.footnote.weight(.semibold))
-                .foregroundStyle(.journalCobalt)
+                .foregroundStyle(.journalUmber)
                 .accessibilityIdentifier("photoAnimationToggle")
         }
     }
@@ -235,7 +235,7 @@ private struct FloatingTileImage: View, @MainActor Equatable {
                     .resizable()
                     .scaledToFill()
             } else {
-                Rectangle().fill(.journalCobaltSoft)
+                Rectangle().fill(.journalUmberSoft)
             }
         }
         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
@@ -339,11 +339,11 @@ struct ScoreTagsView: View {
                 .foregroundStyle(.journalMuted)
             Text(score, format: .number)
                 .font(.system(.subheadline, design: .serif).weight(.semibold))
-                .foregroundStyle(.journalCobalt)
+                .foregroundStyle(.journalUmber)
         }
         .padding(.horizontal, Spacing.xs)
         .padding(.vertical, Spacing.xxs)
-        .background(.journalCobaltSoft.opacity(Sizing.pressedOpacity), in: .capsule)
+        .background(.journalUmberSoft.opacity(Sizing.pressedOpacity), in: .capsule)
     }
 }
 
@@ -412,7 +412,7 @@ private struct CompareRowView: View {
         HStack {
             HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
                 Circle()
-                    .fill(row.isCurrent ? Color.journalCobalt : .clear)
+                    .fill(row.isCurrent ? Color.journalUmber : .clear)
                     .frame(width: Spacing.xs, height: Spacing.xs)
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
                     Text(row.restaurantName)

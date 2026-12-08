@@ -1,9 +1,12 @@
 import SwiftUI
 
 // MARK: - Colours (asset-catalog colour sets with Any/Dark appearances)
+//
+// An earthen, pen-and-paper palette: warm paper, graphite ink, umber accents. Text on an umber fill uses
+// journalPaper, which keeps at least 6:1 contrast in Light and Dark Mode.
 
 extension ShapeStyle where Self == Color {
-    /// Screen background ("Porcelain").
+    /// Screen background, a warm notebook paper.
     static var journalPaper: Color { Color("JournalPaper") }
     /// Grouped settings and fields.
     static var journalSurface: Color { Color("JournalSurface") }
@@ -13,18 +16,18 @@ extension ShapeStyle where Self == Color {
     static var journalMuted: Color { Color("JournalMuted") }
     /// Dividers and field borders.
     static var journalRule: Color { Color("JournalRule") }
-    /// Actions, Taste/Value, selected state.
-    static var journalCobalt: Color { Color("JournalCobalt") }
-    /// Score stack and selected chip fill.
-    static var journalCobaltSoft: Color { Color("JournalCobaltSoft") }
+    /// Actions, dish scores, selected state.
+    static var journalUmber: Color { Color("JournalUmber") }
+    /// Selected chip fill and soft accent backgrounds.
+    static var journalUmberSoft: Color { Color("JournalUmberSoft") }
     /// Allergens, caution, destructive.
-    static var journalTomato: Color { Color("JournalTomato") }
+    static var journalTerracotta: Color { Color("JournalTerracotta") }
     /// Heads-up background.
-    static var journalTomatoSoft: Color { Color("JournalTomatoSoft") }
+    static var journalTerracottaSoft: Color { Color("JournalTerracottaSoft") }
     /// Would order again, Improving, synced.
     static var journalSuccess: Color { Color("JournalSuccess") }
     /// Been-a-while eyebrow and ring, owner avatar.
-    static var journalGold: Color { Color("JournalGold") }
+    static var journalOchre: Color { Color("JournalOchre") }
 }
 
 // MARK: - Typography (Dynamic Type text styles only)
@@ -79,6 +82,14 @@ enum Sizing {
     /// Decode size for the dish gallery's floating tiles.
     static let galleryTile: CGFloat = 128
     static let newLogPressedOffset: CGFloat = 4
+    /// The journal's own switch, sized like the system one so rows keep their rhythm.
+    static let toggleTrackWidth: CGFloat = 51
+    static let toggleTrackHeight: CGFloat = 31
+    static let toggleKnobInset: CGFloat = 3
+    /// The score slider: a ruled track with a tick for each score and a round thumb.
+    static let sliderTrackHeight: CGFloat = 6
+    static let sliderThumb: CGFloat = 26
+    static let sliderTickHeight: CGFloat = 8
     static let disabledOpacity: Double = 0.4
     static let softFillOpacity: Double = 0.12
     static let pressedOpacity: Double = 0.8
@@ -98,6 +109,8 @@ enum MapStyle {
 }
 
 enum Timing {
+    /// Selection changes in the journal's own controls: a plain ease, with no bounce or stretch.
+    static let controlChange: Animation = .easeInOut(duration: 0.18)
     static let successToastDuration: Duration = .seconds(2.6)
     /// Pause before the Journal's burger sketch starts, so it begins once the screen has settled.
     static let sketchDelay: Duration = .milliseconds(400)

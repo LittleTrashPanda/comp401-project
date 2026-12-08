@@ -29,9 +29,10 @@ final class LogVisitUITests: XCTestCase {
         // Return dismisses the keyboard; on small screens it otherwise covers the sliders below,
         // and adjusting them would tap keyboard keys instead.
         dishName.typeText("California Roll\n")
-        app.sliders["tasteSlider"].adjust(toNormalizedSliderPosition: 0.7)
-        app.sliders["priceSlider"].adjust(toNormalizedSliderPosition: 0.9)
-        app.sliders["quantitySlider"].adjust(toNormalizedSliderPosition: 0.6)
+        // The score sliders are the journal's own ruled tracks, so set them by tapping along the track.
+        app.sliders["tasteSlider"].coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.5)).tap()
+        app.sliders["priceSlider"].coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        app.sliders["quantitySlider"].coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.5)).tap()
         app.buttons["dishDoneButton"].tap()
 
         app.buttons["primaryActionButton"].tap()

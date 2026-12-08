@@ -1,28 +1,37 @@
 import UIKit
 
-/// Gives navigation titles, tab bar labels and segmented pickers the journal's serif type.
+/// Gives navigation bars the journal's serif type on an opaque paper background.
 ///
-/// SwiftUI has no API for the font of these system controls, so this sets the UIKit appearance
-/// proxies once at launch. Only fonts and colour change; the controls keep their system
-/// backgrounds so they still adopt Liquid Glass.
+/// SwiftUI has no API for the font or background of the navigation bar, so this sets the UIKit
+/// appearance proxy once at launch. Content never slides under glass: the bar is opaque paper with a hairline
+/// rule once a page scrolls, and shows the page's own paper at the top. The tab bar, segmented controls, toggles and sliders are the
+/// journal's own opaque components (see `Shared/Components`), so they need nothing here.
 enum SystemControlAppearance {
     @MainActor
     static func apply() {
         let ink = UIColor(named: "JournalInk") ?? .label
+        let paper = UIColor(named: "JournalPaper") ?? .systemBackground
+        let rule = UIColor(named: "JournalRule") ?? .separator
+
+        let barAppearance = UINavigationBarAppearance()
+        barAppearance.configureWithOpaqueBackground()
+        barAppearance.backgroundColor = paper
+        barAppearance.shadowColor = rule
+        barAppearance.largeTitleTextAttributes = [.font: serifFont(.largeTitle), .foregroundColor: ink]
+        barAppearance.titleTextAttributes = [.font: serifFont(.headline, weight: .semibold), .foregroundColor: ink]
+
+        // At the top of a page the bar shows the paper behind it, which keeps lists' large titles visible;
+        // once content scrolls beneath, it turns opaque paper with a rule.
+        let edgeAppearance = UINavigationBarAppearance()
+        edgeAppearance.configureWithTransparentBackground()
+        edgeAppearance.largeTitleTextAttributes = barAppearance.largeTitleTextAttributes
+        edgeAppearance.titleTextAttributes = barAppearance.titleTextAttributes
 
         let navigationBar = UINavigationBar.appearance()
-        navigationBar.largeTitleTextAttributes = [.font: serifFont(.largeTitle), .foregroundColor: ink]
-        navigationBar.titleTextAttributes = [.font: serifFont(.headline, weight: .semibold), .foregroundColor: ink]
-
-        let tabLabelAttributes: [NSAttributedString.Key: Any] = [.font: serifFont(.caption2, weight: .medium)]
-        let tabBarItem = UITabBarItem.appearance()
-        tabBarItem.setTitleTextAttributes(tabLabelAttributes, for: .normal)
-        tabBarItem.setTitleTextAttributes(tabLabelAttributes, for: .selected)
-
-        let segmentAttributes: [NSAttributedString.Key: Any] = [.font: serifFont(.subheadline, weight: .medium)]
-        let segmentedControl = UISegmentedControl.appearance()
-        segmentedControl.setTitleTextAttributes(segmentAttributes, for: .normal)
-        segmentedControl.setTitleTextAttributes(segmentAttributes, for: .selected)
+        navigationBar.standardAppearance = barAppearance
+        navigationBar.compactAppearance = barAppearance
+        navigationBar.scrollEdgeAppearance = edgeAppearance
+        navigationBar.compactScrollEdgeAppearance = edgeAppearance
     }
 
     /// The serif equivalent of `Font.system(style, design: .serif)`, scaled for Dynamic Type.

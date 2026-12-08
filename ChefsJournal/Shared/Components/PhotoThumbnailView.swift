@@ -43,10 +43,10 @@ struct PhotoThumbnailView: View {
                 .scaledToFill()
         } else {
             ZStack {
-                Rectangle().fill(.journalCobaltSoft)
+                Rectangle().fill(.journalUmberSoft)
                 Text(placeholderText)
                     .font(.system(.headline, design: .serif))
-                    .foregroundStyle(.journalCobalt)
+                    .foregroundStyle(.journalUmber)
                     .minimumScaleFactor(Typography.minimumScaleFactor)
             }
         }

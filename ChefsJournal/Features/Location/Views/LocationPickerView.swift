@@ -49,10 +49,9 @@ struct LocationPickerView: View {
         Map(position: $cameraPosition) {
             UserAnnotation()
         }
-        .mapControls {
-            MapUserLocationButton()
-            MapCompass()
-        }
+        // MapKit's own controls are glass; the journal draws an opaque one instead.
+        .mapControlVisibility(.hidden)
+        .overlay(alignment: .topTrailing) { MapRecenterButton(cameraPosition: $cameraPosition) }
         .onMapCameraChange(frequency: .onEnd) { context in
             viewModel.mapCenterChanged(to: Coordinate(context.region.center))
         }
@@ -65,6 +64,7 @@ struct LocationPickerView: View {
         ToolbarItem(placement: .cancellationAction) {
             Button("Cancel") { dismiss() }
         }
+        .journalToolbarItem()
         ToolbarItem(placement: .confirmationAction) {
             Button("Confirm") {
                 Task {
@@ -76,6 +76,7 @@ struct LocationPickerView: View {
             .disabled(!viewModel.canConfirm)
             .accessibilityIdentifier("confirmLocationButton")
         }
+        .journalToolbarItem()
     }
 }
 
@@ -86,7 +87,7 @@ private struct CenterPinView: View {
             .resizable()
             .scaledToFit()
             .frame(height: MapStyle.centerPinSize)
-            .foregroundStyle(.journalTomato)
+            .foregroundStyle(.journalTerracotta)
             .offset(y: -MapStyle.centerPinSize / 2)
             .allowsHitTesting(false)
             .accessibilityLabel("Restaurant pin, at the centre of the map")

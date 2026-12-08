@@ -10,30 +10,33 @@ struct HistoryFiltersSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                if viewModel.filter.segment == .dishes {
-                    dishScoreSection
+                Group {
+                    if viewModel.filter.segment == .dishes {
+                        dishScoreSection
+                    }
+                    Section {
+                        sortPicker
+                        lastVisitedPicker
+                    }
+                    Section {
+                        visitTypePicker
+                        dinerPicker
+                        tagPicker
+                        Toggle("Would order again", isOn: $viewModel.filter.wouldOrderAgainOnly)
+                            .tint(.journalUmber)
+                    }
+                    Section {
+                        Button("Reset all filters", systemImage: "arrow.counterclockwise", role: .destructive,
+                               action: viewModel.resetFilters)
+                            .foregroundStyle(viewModel.hasActiveFilters ? .journalTerracotta : .journalMuted)
+                            .disabled(!viewModel.hasActiveFilters)
+                    }
                 }
-                Section {
-                    sortPicker
-                    lastVisitedPicker
-                }
-                Section {
-                    visitTypePicker
-                    dinerPicker
-                    tagPicker
-                    Toggle("Would order again", isOn: $viewModel.filter.wouldOrderAgainOnly)
-                        .tint(.journalCobalt)
-                }
-                Section {
-                    Button("Reset all filters", systemImage: "arrow.counterclockwise", role: .destructive,
-                           action: viewModel.resetFilters)
-                        .foregroundStyle(viewModel.hasActiveFilters ? .journalTomato : .journalMuted)
-                        .disabled(!viewModel.hasActiveFilters)
-                }
+                .journalListRow()
             }
             .fontDesign(.serif)
             .foregroundStyle(.journalInk)
-            .tint(.journalCobalt)
+            .tint(.journalUmber)
             .scrollContentBackground(.hidden)
             .background(.journalPaper)
             .navigationTitle("Filters")
@@ -42,21 +45,20 @@ struct HistoryFiltersSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
                 }
+                .journalToolbarItem()
             }
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
+        .journalSheetBackground()
     }
 
     private var dishScoreSection: some View {
         Section {
-            Picker("Average", selection: $viewModel.filter.dishScore) {
-                ForEach(HistoryFilter.DishScore.allCases, id: \.self) { score in
-                    Text(HistoryViewModel.title(for: score)).tag(score)
-                }
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
+            JournalSegmentedControl(title: "Average", selection: $viewModel.filter.dishScore,
+                                    segments: HistoryFilter.DishScore.allCases.map {
+                                        .init(value: $0, title: HistoryViewModel.title(for: $0))
+                                    })
         } header: {
             Text("Average")
                 .font(.journalEyebrow)
@@ -125,10 +127,10 @@ private struct FilterPickerRow<Value: Hashable>: View {
                     .foregroundStyle(.journalInk)
                 Spacer(minLength: Spacing.s)
                 Text(optionTitle(selection))
-                    .foregroundStyle(.journalCobalt)
+                    .foregroundStyle(.journalUmber)
                 Image(systemName: "chevron.up.chevron.down")
                     .font(.caption)
-                    .foregroundStyle(.journalCobalt)
+                    .foregroundStyle(.journalUmber)
                     .accessibilityHidden(true)
             }
             .contentShape(.rect)

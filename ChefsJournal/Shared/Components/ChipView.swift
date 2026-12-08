@@ -51,12 +51,12 @@ private extension View {
     func chipBackground(isSelected: Bool) -> some View {
         self
             .font(.footnote.weight(.medium))
-            .foregroundStyle(isSelected ? .journalCobalt : .journalInk)
+            .foregroundStyle(isSelected ? .journalUmber : .journalInk)
             .padding(.horizontal, Spacing.s)
             .padding(.vertical, Spacing.xs)
             .frame(minHeight: Sizing.minimumTapTarget)
-            .background(isSelected ? .journalCobaltSoft : .journalSurface, in: .capsule)
-            .overlay(Capsule().strokeBorder(isSelected ? .journalCobalt : .journalRule, lineWidth: Sizing.hairline))
+            .background(isSelected ? .journalUmberSoft : .journalSurface, in: .capsule)
+            .overlay(Capsule().strokeBorder(isSelected ? .journalUmber : .journalRule, lineWidth: Sizing.hairline))
             .contentShape(.capsule)
     }
 }

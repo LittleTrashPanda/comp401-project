@@ -73,7 +73,7 @@ struct BlobShape: Shape {
         ForEach(examples, id: \.0) { name, pushes in
             HStack {
                 BlobShape(pushes: pushes)
-                    .fill(.journalCobalt)
+                    .fill(.journalUmber)
                     .frame(width: Sizing.galleryTile, height: Sizing.galleryTile)
                     .border(.journalRule)
                 Text(name)

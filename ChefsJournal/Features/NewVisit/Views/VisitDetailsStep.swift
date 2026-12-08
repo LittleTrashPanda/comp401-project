@@ -8,7 +8,7 @@ struct VisitDetailsStep: View {
         VStack(alignment: .leading, spacing: Spacing.section) {
             Text(viewModel.draft.restaurantName)
                 .font(.journalRowName)
-                .foregroundStyle(.journalCobalt)
+                .foregroundStyle(.journalUmber)
             if !viewModel.headsUpLines.isEmpty {
                 HeadsUpBannerView(lines: viewModel.headsUpLines)
             }
@@ -18,14 +18,10 @@ struct VisitDetailsStep: View {
                     viewModel.isPickingLocation = true
                 }
             }
-            DatePicker("Date", selection: $viewModel.draft.date, in: ...Date.now, displayedComponents: .date)
-                .datePickerStyle(.compact)
-            Picker("Visit type", selection: $viewModel.draft.visitType) {
-                ForEach(VisitType.allCases, id: \.self) { type in
-                    Text(type.title).tag(type)
-                }
-            }
-            .pickerStyle(.segmented)
+            JournalDateField(title: "Date", date: $viewModel.draft.date, range: ...Date.now)
+            JournalSegmentedControl(title: "Visit type", selection: $viewModel.draft.visitType,
+                                    segments: VisitType.allCases.map { .init(value: $0, title: $0.title) },
+                                    accessibilityIdentifier: "visitTypeControl")
             JournalTextField(title: "Comments about the restaurant (optional)", text: $viewModel.draft.note,
                              isMultiline: true, accessibilityIdentifier: "visitCommentsField")
         }

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A visit's dish score, on the Journal and restaurant pages: every dish's taste, price and quantity
-/// averaged, then averaged across the dishes. Filled cobalt like the dish-score blocks.
+/// averaged, then averaged across the dishes. Filled umber like the dish-score blocks.
 struct DishAverageStampView: View {
     /// "7.3", or nil when the visit has no dishes.
     let averageText: String?
@@ -13,10 +13,10 @@ struct DishAverageStampView: View {
             .font(.journalScore)
             .minimumScaleFactor(Typography.minimumScaleFactor)
             .lineLimit(1)
-            .foregroundStyle(.white)
+            .foregroundStyle(.journalPaper)
             .padding(Spacing.xxs)
             .frame(width: diameter, height: diameter)
-            .background(.journalCobalt, in: .circle)
+            .background(.journalUmber, in: .circle)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(accessibilityText)
     }

@@ -16,7 +16,7 @@ struct HeadsUpBannerView: View {
     var body: some View {
         HStack(alignment: .top, spacing: Spacing.s) {
             Image(systemName: lines.isEmpty ? "checkmark" : "exclamationmark.triangle")
-                .foregroundStyle(lines.isEmpty ? .journalSuccess : .journalTomato)
+                .foregroundStyle(lines.isEmpty ? .journalSuccess : .journalTerracotta)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(lines.isEmpty ? "Heads-up: none" : "Heads-up")
@@ -42,7 +42,7 @@ struct HeadsUpBannerView: View {
             Spacer(minLength: 0)
         }
         .padding(Spacing.m)
-        .background(lines.isEmpty ? Color.journalSuccess.opacity(Sizing.softFillOpacity) : .journalTomatoSoft,
+        .background(lines.isEmpty ? Color.journalSuccess.opacity(Sizing.softFillOpacity) : .journalTerracottaSoft,
                     in: .rect(cornerRadius: Radius.medium))
         .accessibilityElement(children: .combine)
     }
