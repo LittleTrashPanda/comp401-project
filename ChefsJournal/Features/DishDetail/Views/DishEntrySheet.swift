@@ -36,6 +36,7 @@ struct DishEntrySheet: View {
             DishEditorSheet(context: context, suggestions: [], diners: viewModel.diners, onDone: viewModel.saveEdit)
         }
         .presentationDragIndicator(.visible)
+        .journalSheetBackground()
     }
 
     private var storedEntry: DishEntry? {
@@ -53,10 +54,12 @@ struct DishEntrySheet: View {
         ToolbarItem(placement: .cancellationAction) {
             Button("Done") { dismiss() }
         }
+        .journalToolbarItem()
         if let storedEntry {
             ToolbarItem(placement: .primaryAction) {
                 Button("Edit") { viewModel.beginEditing(storedEntry) }
             }
+            .journalToolbarItem()
         }
     }
 }
@@ -110,7 +113,7 @@ private struct DishEntryDetails: View {
                         .accessibilityIdentifier("viewAllEntriesButton")
                 }
                 Button("Delete this entry", systemImage: "trash", role: .destructive, action: onDelete)
-                    .buttonStyle(OutlineButtonStyle(tint: .journalTomato))
+                    .buttonStyle(OutlineButtonStyle(tint: .journalTerracotta))
                     .padding(.top, onViewAll == nil ? Spacing.s : 0)
                     .accessibilityIdentifier("deleteEntryButton")
             }

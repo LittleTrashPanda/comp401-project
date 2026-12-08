@@ -16,30 +16,33 @@ struct DishEditorSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                nameSection
-                scoresSection
-                if !viewModel.diners.isEmpty {
-                    Section {
-                        Picker("Ordered by", selection: $viewModel.draft.orderedByDinerID) {
-                            Text("Not set").tag(UUID?.none)
-                            ForEach(viewModel.diners) { diner in
-                                Text(diner.name).tag(Optional(diner.id))
+                Group {
+                    nameSection
+                    scoresSection
+                    if !viewModel.diners.isEmpty {
+                        Section {
+                            Picker("Ordered by", selection: $viewModel.draft.orderedByDinerID) {
+                                Text("Not set").tag(UUID?.none)
+                                ForEach(viewModel.diners) { diner in
+                                    Text(diner.name).tag(Optional(diner.id))
+                                }
                             }
+                            .pickerStyle(.menu)
                         }
-                        .pickerStyle(.menu)
+                    }
+                    DietaryTagsSection(viewModel: viewModel)
+                    Section {
+                        DishPhotoControl(viewModel: viewModel)
+                    } header: {
+                        Text("Photo")
+                    }
+                    Section {
+                        Toggle("Would order again", isOn: $viewModel.draft.wouldOrderAgain)
+                            .tint(.journalSuccess)
+                        TextField("Note (optional)", text: $viewModel.draft.note, axis: .vertical)
                     }
                 }
-                DietaryTagsSection(viewModel: viewModel)
-                Section {
-                    DishPhotoControl(viewModel: viewModel)
-                } header: {
-                    Text("Photo")
-                }
-                Section {
-                    Toggle("Would order again", isOn: $viewModel.draft.wouldOrderAgain)
-                        .tint(.journalSuccess)
-                    TextField("Note (optional)", text: $viewModel.draft.note, axis: .vertical)
-                }
+                .journalListRow()
             }
             .scrollContentBackground(.hidden)
             .background(.journalPaper)
@@ -53,6 +56,7 @@ struct DishEditorSheet: View {
             }
         }
         .presentationDragIndicator(.visible)
+        .journalSheetBackground()
     }
 
     private var nameSection: some View {
@@ -84,7 +88,7 @@ struct DishEditorSheet: View {
         } footer: {
             Text("Taste, price and quantity stay separate.")
         }
-        .listRowBackground(Color.journalCobaltSoft)
+        .listRowBackground(Color.journalUmberSoft)
     }
 
     private var photoErrorBinding: Binding<Bool> {
@@ -96,6 +100,7 @@ struct DishEditorSheet: View {
         ToolbarItem(placement: .cancellationAction) {
             Button("Cancel") { dismiss() }
         }
+        .journalToolbarItem()
         ToolbarItem(placement: .confirmationAction) {
             Button("Done") {
                 onDone(viewModel.draft)
@@ -104,6 +109,7 @@ struct DishEditorSheet: View {
             .disabled(!viewModel.canFinish)
             .accessibilityIdentifier("dishDoneButton")
         }
+        .journalToolbarItem()
     }
 }
 

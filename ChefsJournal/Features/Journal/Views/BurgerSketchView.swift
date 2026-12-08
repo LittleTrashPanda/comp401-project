@@ -94,7 +94,7 @@ private struct BurgerSketchFrame: View, @MainActor Animatable {
                 .opacity(seedOpacity)
             Image(systemName: "pencil")
                 .font(.system(size: Sizing.sketchPencil, weight: .semibold))
-                .foregroundStyle(.journalCobalt)
+                .foregroundStyle(.journalUmber)
                 .frame(width: Sizing.sketchPencil, height: Sizing.sketchPencil)
                 // The symbol's tip is its bottom-leading corner, so shift it to sit on the line's end.
                 .position(x: tip.x + Sizing.sketchPencil / 2, y: tip.y - Sizing.sketchPencil / 2)

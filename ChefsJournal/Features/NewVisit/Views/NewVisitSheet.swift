@@ -49,6 +49,7 @@ struct NewVisitSheet: View {
         }
         .interactiveDismissDisabled(viewModel.hasUnsavedContent)
         .presentationDragIndicator(.visible)
+        .journalSheetBackground()
     }
 
     @ViewBuilder
@@ -82,6 +83,7 @@ struct NewVisitSheet: View {
                 Button("Back", systemImage: "chevron.left", action: viewModel.goBack)
             }
         }
+        .journalToolbarItem()
     }
 
     private var errorBinding: Binding<Bool> {
@@ -116,7 +118,7 @@ private struct NewVisitStepHeader: View {
                 .tracking(Typography.eyebrowTracking)
                 .foregroundStyle(.journalMuted)
             ProgressView(value: Double(step.rawValue), total: Double(NewVisitViewModel.Step.allCases.count))
-                .tint(.journalCobalt)
+                .tint(.journalUmber)
                 .accessibilityHidden(true)
             Text(title)
                 .font(.journalTitle)

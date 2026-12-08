@@ -23,16 +23,15 @@ struct DirectionsMapView: View {
             Map(position: $cameraPosition) {
                 UserAnnotation()
                 Marker(restaurantName, systemImage: "fork.knife", coordinate: viewModel.destination.coordinate.locationCoordinate)
-                    .tint(.journalTomato)
+                    .tint(.journalTerracotta)
                 if let route = viewModel.route {
                     MapPolyline(route.polyline)
-                        .stroke(.journalCobalt, lineWidth: MapStyle.routeLineWidth)
+                        .stroke(.journalUmber, lineWidth: MapStyle.routeLineWidth)
                 }
             }
-            .mapControls {
-                MapUserLocationButton()
-                MapCompass()
-            }
+            // MapKit's own controls are glass; the journal draws an opaque one instead.
+            .mapControlVisibility(.hidden)
+            .overlay(alignment: .topTrailing) { MapRecenterButton(cameraPosition: $cameraPosition) }
             .safeAreaInset(edge: .bottom) { RouteSummaryBar(viewModel: viewModel) }
             .navigationTitle(restaurantName)
             .navigationBarTitleDisplayMode(.inline)
@@ -42,6 +41,7 @@ struct DirectionsMapView: View {
                         .labelStyle(.titleAndIcon)
                         .accessibilityIdentifier("returnFromDirectionsButton")
                 }
+                .journalToolbarItem()
             }
         }
         .task {
@@ -71,7 +71,8 @@ private struct RouteSummaryBar: View {
         .foregroundStyle(.journalInk)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(Spacing.m)
-        .background(.regularMaterial)
+        .background(.journalSurface)
+        .overlay(alignment: .top) { Rectangle().fill(.journalRule).frame(height: Sizing.hairline) }
     }
 }
 

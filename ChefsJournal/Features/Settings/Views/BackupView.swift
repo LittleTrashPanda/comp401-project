@@ -5,31 +5,34 @@ struct BackupView: View {
 
     var body: some View {
         List {
-            Section {
-                VStack(alignment: .leading, spacing: Spacing.s) {
-                    Image(systemName: "icloud")
-                        .font(.largeTitle)
-                        .foregroundStyle(.journalCobalt)
-                        .accessibilityHidden(true)
-                    Text("Keep your journal on all your devices")
-                        .font(.journalCardTitle)
-                    Text("Sync uses your own private iCloud database. Nobody else, including us, can read it.")
-                        .font(.callout)
-                        .foregroundStyle(.journalMuted)
+            Group {
+                Section {
+                    VStack(alignment: .leading, spacing: Spacing.s) {
+                        Image(systemName: "icloud")
+                            .font(.largeTitle)
+                            .foregroundStyle(.journalUmber)
+                            .accessibilityHidden(true)
+                        Text("Keep your journal on all your devices")
+                            .font(.journalCardTitle)
+                        Text("Sync uses your own private iCloud database. Nobody else, including us, can read it.")
+                            .font(.callout)
+                            .foregroundStyle(.journalMuted)
+                    }
+                    .padding(.vertical, Spacing.xs)
                 }
-                .padding(.vertical, Spacing.xs)
-            }
-            Section {
-                Toggle("iCloud sync", isOn: Binding(get: { viewModel.isSyncEnabled }, set: viewModel.setSyncEnabled))
-                    .disabled(!viewModel.isSyncAvailable)
-                Label(viewModel.statusText, systemImage: statusSymbol)
-                    .font(.footnote)
-                    .foregroundStyle(statusColor)
-            } footer: {
-                if !viewModel.isSyncAvailable {
-                    Text("Sync needs an iCloud container from an Apple Developer team. Your journal stays on this iPhone until it’s set up.")
+                Section {
+                    Toggle("iCloud sync", isOn: Binding(get: { viewModel.isSyncEnabled }, set: viewModel.setSyncEnabled))
+                        .disabled(!viewModel.isSyncAvailable)
+                    Label(viewModel.statusText, systemImage: statusSymbol)
+                        .font(.footnote)
+                        .foregroundStyle(statusColor)
+                } footer: {
+                    if !viewModel.isSyncAvailable {
+                        Text("Sync needs an iCloud container from an Apple Developer team. Your journal stays on this iPhone until it’s set up.")
+                    }
                 }
             }
+            .journalListRow()
         }
         .scrollContentBackground(.hidden)
         .background(.journalPaper)
@@ -49,7 +52,7 @@ struct BackupView: View {
     private var statusColor: Color {
         switch viewModel.status {
         case .synced: .journalSuccess
-        case .failed: .journalTomato
+        case .failed: .journalTerracotta
         default: .journalMuted
         }
     }

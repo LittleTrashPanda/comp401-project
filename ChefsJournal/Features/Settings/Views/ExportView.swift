@@ -7,28 +7,29 @@ struct ExportView: View {
 
     var body: some View {
         List {
-            Section {
-                Picker("Format", selection: $viewModel.format) {
-                    Text("CSV").tag(ExportViewModel.Format.csv)
-                    Text("PDF").tag(ExportViewModel.Format.pdf)
+            Group {
+                Section {
+                    JournalSegmentedControl(title: "Format", selection: $viewModel.format, segments: [
+                        .init(value: .csv, title: "CSV"), .init(value: .pdf, title: "PDF"),
+                    ])
+                    Toggle("Include photos", isOn: $viewModel.includePhotos)
+                        .disabled(!viewModel.canIncludePhotos)
+                } footer: {
+                    Text(viewModel.canIncludePhotos
+                         ? "PDF has one section per restaurant."
+                         : "CSV is a spreadsheet with one row per dish. It can’t hold photos; choose PDF to include them.")
                 }
-                .pickerStyle(.segmented)
-                Toggle("Include photos", isOn: $viewModel.includePhotos)
-                    .disabled(!viewModel.canIncludePhotos)
-            } footer: {
-                Text(viewModel.canIncludePhotos
-                     ? "PDF has one section per restaurant."
-                     : "CSV is a spreadsheet with one row per dish. It can’t hold photos; choose PDF to include them.")
-            }
-            Section {
-                Text(viewModel.summary(for: visits))
-                    .font(.callout)
-                Button(action: { viewModel.generate(from: visits) }) {
-                    Label("Export", systemImage: "square.and.arrow.down")
+                Section {
+                    Text(viewModel.summary(for: visits))
+                        .font(.callout)
+                    Button(action: { viewModel.generate(from: visits) }) {
+                        Label("Export", systemImage: "square.and.arrow.down")
+                    }
+                    .disabled(viewModel.state == .generating)
+                    stateRow
                 }
-                .disabled(viewModel.state == .generating)
-                stateRow
             }
+            .journalListRow()
         }
         .scrollContentBackground(.hidden)
         .background(.journalPaper)
@@ -50,7 +51,7 @@ struct ExportView: View {
                 .foregroundStyle(.journalSuccess)
         case let .failed(message):
             Label(message, systemImage: "exclamationmark.triangle")
-                .foregroundStyle(.journalTomato)
+                .foregroundStyle(.journalTerracotta)
         }
     }
 }

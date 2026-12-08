@@ -37,7 +37,7 @@ struct DishPhotoControl: View {
                 Image(systemName: "camera")
                     .font(.title2)
                     .frame(width: Sizing.visitRowPhoto, height: Sizing.visitRowPhoto)
-                    .background(.journalCobaltSoft, in: .rect(cornerRadius: Radius.small))
+                    .background(.journalUmberSoft, in: .rect(cornerRadius: Radius.small))
                     .accessibilityHidden(true)
                 Text("Camera or Photo Library")
             }

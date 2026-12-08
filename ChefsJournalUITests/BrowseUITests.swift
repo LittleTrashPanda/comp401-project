@@ -27,7 +27,7 @@ final class BrowseUITests: XCTestCase {
         app.launchArguments = ["-uiTesting", "-seedSampleData"]
         app.launch()
 
-        app.tabBars.buttons["Search"].tap()
+        app.buttons["searchTab"].tap()
         app.buttons["Filters"].tap()
         // The sheet opens at half height; scroll so the lower pickers are on screen.
         app.collectionViews.firstMatch.swipeUp()
@@ -50,10 +50,10 @@ final class BrowseUITests: XCTestCase {
         app.launchArguments = ["-uiTesting", "-seedSampleData"]
         app.launch()
 
-        app.tabBars.buttons["Search"].tap()
+        app.buttons["searchTab"].tap()
         app.buttons["Dishes"].tap()
-        app.searchFields.firstMatch.tap()
-        app.searchFields.firstMatch.typeText("Calzone")
+        app.textFields["historySearchField"].tap()
+        app.textFields["historySearchField"].typeText("Calzone")
         app.buttons.matching(identifier: "historyRow").firstMatch.tap()
 
         let entries = app.buttons.matching(identifier: "dishEntryRow")
@@ -73,10 +73,10 @@ final class BrowseUITests: XCTestCase {
         app.launchArguments = ["-uiTesting", "-seedSampleData"]
         app.launch()
 
-        app.tabBars.buttons["Search"].tap()
+        app.buttons["searchTab"].tap()
         app.buttons["Dishes"].tap()
-        app.searchFields.firstMatch.tap()
-        app.searchFields.firstMatch.typeText("Sakura")
+        app.textFields["historySearchField"].tap()
+        app.textFields["historySearchField"].typeText("Sakura")
         app.buttons.matching(identifier: "historyRow").firstMatch.tap()
 
         let tokyoRow = app.buttons.matching(identifier: "compareRow")

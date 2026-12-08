@@ -131,7 +131,7 @@ private struct RestaurantVisitRowView: View {
                         .font(.journalEyebrow)
                         .textCase(.uppercase)
                         .tracking(Typography.eyebrowTracking)
-                        .foregroundStyle(.journalCobalt)
+                        .foregroundStyle(.journalUmber)
                 }
                 Text("\(row.date.formatted(date: .abbreviated, time: .omitted)) · \(row.visitTypeText)")
                     .font(.caption)

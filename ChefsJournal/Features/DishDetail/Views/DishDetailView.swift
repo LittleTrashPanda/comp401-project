@@ -33,6 +33,7 @@ struct DishDetailView: View {
         }
         .navigationDestination(item: $viewModel.otherRestaurantRoute) { otherRoute in
             DishDetailView(store: store, route: otherRoute)
+                .journalBackButton()
         }
         .alert("Something went wrong", isPresented: pageErrorBinding) {
             Button("OK", role: .cancel) {}

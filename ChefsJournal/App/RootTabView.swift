@@ -13,19 +13,34 @@ struct RootTabView: View {
     @Environment(NotificationRouter.self) private var notificationRouter
     @State private var selectedTab = TabID.journal
 
+    private static let tabItems: [JournalTabBar<TabID>.Item] = [
+        .init(value: .journal, title: "Journal", systemImage: "book.closed", accessibilityIdentifier: "journalTab"),
+        .init(value: .search, title: "Search", systemImage: "magnifyingglass", accessibilityIdentifier: "searchTab"),
+        .init(value: .settings, title: "Settings", systemImage: "gearshape", accessibilityIdentifier: "settingsTab"),
+    ]
+
     var body: some View {
-        TabView(selection: $selectedTab) {
-            Tab("Journal", systemImage: "book.closed", value: TabID.journal) {
-                JournalView(store: store)
+        // The system tab bar is glass, so it's hidden and the journal's opaque one sits beneath the TabView.
+        // Below rather than overlaid, so no screen, pushed or not, can scroll under it. TabView still keeps
+        // each tab's navigation and scroll position, and takes hidden tabs out of VoiceOver.
+        VStack(spacing: 0) {
+            TabView(selection: $selectedTab) {
+                Tab(value: TabID.journal) {
+                    JournalView(store: store).toolbarVisibility(.hidden, for: .tabBar)
+                }
+                Tab(value: TabID.search) {
+                    HistoryView(store: store).toolbarVisibility(.hidden, for: .tabBar)
+                }
+                Tab(value: TabID.settings) {
+                    SettingsView(store: store).toolbarVisibility(.hidden, for: .tabBar)
+                }
             }
-            Tab("Search", systemImage: "magnifyingglass", value: TabID.search) {
-                HistoryView(store: store)
-            }
-            Tab("Settings", systemImage: "gearshape", value: TabID.settings) {
-                SettingsView(store: store)
-            }
+            JournalTabBar(items: Self.tabItems, selection: $selectedTab)
         }
-        .tint(.journalCobalt)
+        // The keyboard covers the tab bar, as it does the system one, rather than pushing it up.
+        .ignoresSafeArea(.keyboard, edges: .bottom)
+        .tint(.journalUmber)
+        .toggleStyle(JournalToggleStyle())
         .task { seedOwner() }
         // A tapped reminder opens its restaurant from the Journal tab.
         .onChange(of: notificationRouter.restaurantToOpen, initial: true) { _, restaurantID in

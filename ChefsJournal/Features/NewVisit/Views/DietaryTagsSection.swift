@@ -51,7 +51,7 @@ private struct ProblemForRow: View {
                         .foregroundStyle(.journalInk)
                     Spacer()
                     Text(problemSummary)
-                        .foregroundStyle(viewModel.problemForNames(tag).isEmpty ? .journalMuted : .journalTomato)
+                        .foregroundStyle(viewModel.problemForNames(tag).isEmpty ? .journalMuted : .journalTerracotta)
                     Image(systemName: "chevron.up.chevron.down")
                         .font(.caption)
                         .foregroundStyle(.journalMuted)

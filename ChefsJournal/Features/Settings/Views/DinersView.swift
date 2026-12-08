@@ -11,27 +11,33 @@ struct DinersView: View {
 
     var body: some View {
         List {
-            Section {
-                ForEach(diners) { diner in
-                    Button { viewModel.beginEditing(diner) } label: {
-                        DinerRow(diner: diner)
-                    }
-                    .buttonStyle(.plain)
-                    .swipeActions {
-                        if !diner.isOwner {
-                            Button("Delete", systemImage: "trash", role: .destructive) { viewModel.requestDelete(diner) }
+            Group {
+                Section {
+                    ForEach(diners) { diner in
+                        Button { viewModel.beginEditing(diner) } label: {
+                            DinerRow(diner: diner)
+                        }
+                        .buttonStyle(.plain)
+                        .swipeActions {
+                            if !diner.isOwner {
+                                Button("Delete", systemImage: "trash", role: .destructive) { viewModel.requestDelete(diner) }
+                            }
                         }
                     }
+                } footer: {
+                    Text("Diners are people you eat with. Tag dishes as a problem for someone to get a Heads-up next time.")
                 }
-            } footer: {
-                Text("Diners are people you eat with. Tag dishes as a problem for someone to get a Heads-up next time.")
             }
+            .journalListRow()
         }
         .scrollContentBackground(.hidden)
         .background(.journalPaper)
         .navigationTitle("Diners")
         .toolbar {
-            Button("Add Diner", systemImage: "plus", action: viewModel.beginAdding)
+            ToolbarItem(placement: .primaryAction) {
+                Button("Add Diner", systemImage: "plus", action: viewModel.beginAdding)
+            }
+            .journalToolbarItem()
         }
         .sheet(item: $viewModel.editor) { _ in
             DinerEditorSheet(viewModel: viewModel)
@@ -65,9 +71,9 @@ private struct DinerRow: View {
         HStack(spacing: Spacing.s) {
             Text(String(diner.name.prefix(1)))
                 .font(.system(.headline, design: .serif))
-                .foregroundStyle(diner.isOwner ? .journalInk : .journalCobalt)
+                .foregroundStyle(diner.isOwner ? .journalInk : .journalUmber)
                 .frame(width: Sizing.avatar, height: Sizing.avatar)
-                .background(diner.isOwner ? .journalGold : .journalCobaltSoft, in: .circle)
+                .background(diner.isOwner ? .journalOchre : .journalUmberSoft, in: .circle)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(diner.name)
@@ -96,11 +102,14 @@ private struct DinerEditorSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                TextField("Name", text: binding(\.name))
-                TextField("Dietary profile (optional)", text: binding(\.dietaryProfile), axis: .vertical)
-                Text("Profiles only suggest who a tag may affect. Nothing is flagged automatically.")
-                    .font(.footnote)
-                    .foregroundStyle(.journalMuted)
+                Group {
+                    TextField("Name", text: binding(\.name))
+                    TextField("Dietary profile (optional)", text: binding(\.dietaryProfile), axis: .vertical)
+                    Text("Profiles only suggest who a tag may affect. Nothing is flagged automatically.")
+                        .font(.footnote)
+                        .foregroundStyle(.journalMuted)
+                }
+                .journalListRow()
             }
             .navigationTitle(viewModel.editor?.isNew == false ? "Edit Diner" : "New Diner")
             .navigationBarTitleDisplayMode(.inline)
@@ -108,14 +117,17 @@ private struct DinerEditorSheet: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                 }
+                .journalToolbarItem()
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save", action: viewModel.saveEditor)
                         .disabled(!viewModel.canSaveEditor)
                 }
+                .journalToolbarItem()
             }
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
+        .journalSheetBackground()
     }
 
     private func binding(_ keyPath: WritableKeyPath<DinerEditor, String>) -> Binding<String> {

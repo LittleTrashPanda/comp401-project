@@ -12,36 +12,42 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section {
-                    PrivacyCardView()
-                }
-                Section("Journal") {
-                    NavigationLink(value: SettingsRoute.diners) {
-                        Label("Diners", systemImage: "person.2")
+                Group {
+                    Section {
+                        PrivacyCardView()
+                    }
+                    Section("Journal") {
+                        NavigationLink(value: SettingsRoute.diners) {
+                            Label("Diners", systemImage: "person.2")
+                        }
+                    }
+                    ReminderSettingsSection(viewModel: reminderSettings)
+                    #if DEBUG
+                    TestReminderSection(viewModel: reminderSettings, store: store)
+                    #endif
+                    Section("Your data") {
+                        SettingsRow(route: .backup, title: "Backup & Sync", systemImage: "icloud",
+                                    detail: CloudSyncConfiguration.isAvailable && isSyncEnabled ? "On" : "Off")
+                        SettingsRow(route: .export, title: "Export", systemImage: "square.and.arrow.down", detail: "CSV or PDF")
+                        SettingsRow(route: .privacy, title: "Privacy & Insights", systemImage: "lock",
+                                    detail: isInsightsOptedIn ? "Contribution on" : "Contribution off")
                     }
                 }
-                ReminderSettingsSection(viewModel: reminderSettings)
-                #if DEBUG
-                TestReminderSection(viewModel: reminderSettings, store: store)
-                #endif
-                Section("Your data") {
-                    SettingsRow(route: .backup, title: "Backup & Sync", systemImage: "icloud",
-                                detail: CloudSyncConfiguration.isAvailable && isSyncEnabled ? "On" : "Off")
-                    SettingsRow(route: .export, title: "Export", systemImage: "square.and.arrow.down", detail: "CSV or PDF")
-                    SettingsRow(route: .privacy, title: "Privacy & Insights", systemImage: "lock",
-                                detail: isInsightsOptedIn ? "Contribution on" : "Contribution off")
-                }
+                .journalListRow()
             }
             .scrollContentBackground(.hidden)
             .background(.journalPaper)
             .navigationTitle("Settings")
             .navigationDestination(for: SettingsRoute.self) { route in
-                switch route {
-                case .diners: DinersView(store: store)
-                case .backup: BackupView()
-                case .export: ExportView()
-                case .privacy: PrivacyInsightsView()
+                Group {
+                    switch route {
+                    case .diners: DinersView(store: store)
+                    case .backup: BackupView()
+                    case .export: ExportView()
+                    case .privacy: PrivacyInsightsView()
+                    }
                 }
+                .journalBackButton()
             }
         }
         // Re-checked on return, in case notifications were turned on or off in iPhone Settings.
@@ -86,7 +92,7 @@ private struct ReminderSettingsSection: View {
                                  set: { isOn in Task { await viewModel.setEnabled(isOn) } })) {
                 Label("Been-a-while reminders", systemImage: "bell")
             }
-            .tint(.journalCobalt)
+            .tint(.journalUmber)
             .accessibilityIdentifier("beenAWhileRemindersToggle")
             if viewModel.needsSystemPermission {
                 Button("Allow notifications in iPhone Settings", systemImage: "gear") {
@@ -126,7 +132,7 @@ struct PrivacyCardView: View {
         HStack(alignment: .top, spacing: Spacing.s) {
             Image(systemName: "lock")
                 .font(.title2)
-                .foregroundStyle(.journalCobalt)
+                .foregroundStyle(.journalUmber)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 PrivacyLineView()

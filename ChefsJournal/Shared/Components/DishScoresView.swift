@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The signature cobalt Taste | Price | Quantity block.
+/// The signature umber Taste | Price | Quantity block.
 struct DishScoresView: View {
     enum Size {
         case regular
@@ -22,7 +22,7 @@ struct DishScoresView: View {
             column(title: size == .large ? "Quantity" : "Qty", score: quantity)
         }
         .fixedSize(horizontal: false, vertical: true)
-        .background(.journalCobalt, in: .rect(cornerRadius: Radius.small))
+        .background(.journalUmber, in: .rect(cornerRadius: Radius.small))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Taste \(taste) out of 10, price \(price) out of 10, quantity \(quantity) out of 10"))
     }
@@ -44,7 +44,7 @@ struct DishScoresView: View {
             Text(score, format: .number)
                 .font(size == .large ? .journalLargeScore : .journalScore)
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(.journalPaper)
         .padding(.vertical, size == .large ? Spacing.s : Spacing.xs)
         .padding(.horizontal, size == .large ? Spacing.m : Spacing.xs)
         .frame(maxWidth: size == .large ? .infinity : nil)

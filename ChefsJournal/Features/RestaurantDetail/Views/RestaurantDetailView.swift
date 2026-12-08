@@ -25,7 +25,10 @@ struct RestaurantDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if let current = visit(withID: display.currentVisitID) {
-                Button("Edit") { viewModel.beginEditing(current) }
+                ToolbarItem(placement: .primaryAction) {
+                    Button("Edit") { viewModel.beginEditing(current) }
+                }
+                .journalToolbarItem()
             }
         }
         .modifier(RestaurantDetailDialogs(viewModel: viewModel, visitCount: visits.count,
@@ -73,7 +76,7 @@ struct RestaurantDetailView: View {
             Button("Delete Restaurant", systemImage: "trash", role: .destructive) {
                 viewModel.requestDeleteRestaurant(visits.first?.restaurant)
             }
-            .buttonStyle(OutlineButtonStyle(tint: .journalTomato))
+            .buttonStyle(OutlineButtonStyle(tint: .journalTerracotta))
             .accessibilityIdentifier("deleteRestaurantButton")
         }
         .padding(.horizontal, Spacing.gutter)
