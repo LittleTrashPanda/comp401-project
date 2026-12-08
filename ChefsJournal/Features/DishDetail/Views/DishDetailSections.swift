@@ -94,7 +94,7 @@ struct DishPhotoGallery: View {
                 ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
                     if entry.id != expandedID {
                         let origin = isFloating ? layout.floatingOrigin(of: index, elapsed: elapsed) : layout.gridOrigin(of: index)
-                        tile(entry)
+                        tile(entry, elapsed: elapsed)
                             .frame(width: layout.tileSide, height: layout.tileSide)
                             .matchedGeometryEffect(id: entry.id, in: photoSpace)
                             .position(x: origin.x + layout.tileSide / 2, y: origin.y + layout.tileSide / 2)
@@ -117,10 +117,15 @@ struct DishPhotoGallery: View {
         .overlay(RoundedRectangle(cornerRadius: Radius.small).strokeBorder(.journalRule, lineWidth: Sizing.hairline))
     }
 
-    private func tile(_ entry: DishEntryDisplay) -> some View {
-        Button { expand(entry.id) } label: {
+    /// Each photo's ID seeds its blob, so every tile starts as a different shape and morphs on its own.
+    /// The blob follows the same clock as the floating, so it rests when the animation is stopped.
+    private func tile(_ entry: DishEntryDisplay, elapsed: TimeInterval) -> some View {
+        let blob = BlobShape(pushes: BlobMorph(id: entry.id).pushes(at: elapsed))
+        return Button { expand(entry.id) } label: {
             FloatingTileImage(image: thumbnails[entry.id])
                 .equatable()
+                .clipShape(blob)
+                .contentShape(blob)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("Photo from \(entry.placeTitle), \(entry.date.formatted(date: .abbreviated, time: .omitted))"))
@@ -180,9 +185,11 @@ struct DishPhotoGallery: View {
 
     private func toggleFloating() {
         if isFloating {
-            // Glide back into the grid.
-            withAnimation(reduceMotion ? nil : .snappy) { isFloating = false }
-            clock.reset()
+            // Glide back into the grid, the blobs easing back to their starting shapes on the way.
+            withAnimation(reduceMotion ? nil : .snappy) {
+                isFloating = false
+                clock.reset()
+            }
         } else {
             // The grid is where floating begins, so starting again is seamless.
             isFloating = true
@@ -214,7 +221,7 @@ struct DishPhotoGallery: View {
     }
 }
 
-/// A tile's already-decoded image, so moving tiles never decode photos. Equatable by image identity
+/// A tile's already-decoded image, so moving tiles never decode photos. The gallery clips it to its blob. Equatable by image identity
 /// so a tile only redraws when its picture changes, not on every frame of the animation.
 private struct FloatingTileImage: View, @MainActor Equatable {
     let image: CGImage?
@@ -232,8 +239,6 @@ private struct FloatingTileImage: View, @MainActor Equatable {
             }
         }
         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
-        .clipShape(.rect(cornerRadius: Radius.small))
-        .contentShape(.rect)
     }
 
     static func == (lhs: FloatingTileImage, rhs: FloatingTileImage) -> Bool {
